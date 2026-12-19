@@ -974,16 +974,17 @@
       const MVal = equalMass
         ? mVal
         : (merged.M ?? extractNum(/(?<![A-Za-z])M\s*=\s*([0-9.]+)/, null) ?? extractNum(/(?:木板|薄板|长木板)[^0-9]*?([0-9.]+)\s*kg/, 4));
-      const noForce = /冲上|无外力|光滑平台|水平飞出/.test(text) && !/拉力|外力/.test(text);
+      const hasExplicitForce = /(?:拉力|外力|推力|水平力|恒力|(?<![A-Za-z])F\s*(?:=|为)\s*[0-9.])/.test(text);
+      const noForce = !hasExplicitForce && /滑上|冲上|无外力|光滑平台|光滑水平|水平飞出|初速/.test(text);
       return {
         modelId: 'plank',
         params: {
           forceOn,
           m: mVal,
           M: MVal,
-          L: merged.L ?? merged.l ?? extractNum(/(?:板长|木板长|长[度]?)\s*[lL]?\s*(?:为|=)?\s*([0-9.]+)\s*m/, 3.0),
-          F: noForce ? 0 : (merged.F ?? extractNum(/(?:拉力|外力|F)\s*(?:为|=)?\s*([0-9.]+)\s*N/, 32)),
-          v0: (merged.v0 && merged.v0 > 0 ? merged.v0 : null) ?? extractNum(/(?:初速|以)\s*v0?\s*=?\s*([0-9.]+)\s*m\/s(?![²2\^])/, noForce ? 3.3 : 0),
+          L: merged.L ?? merged.l ?? extractNum(/(?:板长|木板长|轨道长|长[度]?)\s*[lL]?\s*(?:为|=)?\s*([0-9.]+)\s*m/, 3.0),
+          F: noForce ? 0 : (merged.F ?? extractNum(/(?:拉力|外力|推力|F)\s*(?:为|=)?\s*([0-9.]+)\s*N/, 32)),
+          v0: (merged.v0 && merged.v0 > 0 ? merged.v0 : null) ?? extractNum(/(?:初速(?:度)?|以)\s*v0?\s*=?\s*([0-9.]+)\s*m\/s(?![²2\^])/, noForce ? 3.3 : 0),
           mu1: merged.mu1 ?? merged.mu ?? merged.muK ?? extractNum(/(?:μ1|动摩擦(?:系数|因数)?|μ)\s*(?:为|=)?\s*([0-9.]+)/, 0.3),
           mu2: merged.mu2 ?? (/光滑水平|光滑平台/.test(text) ? 0 : extractNum(/(?:μ2|地面[^0-9]*?摩擦(?:系数|因数)?)\s*(?:为|=)?\s*([0-9.]+)/, 0.1)),
           g: merged.g ?? extractNum(/g\s*(?:取|=)\s*([0-9.]+)/, 10),
@@ -1014,15 +1015,18 @@
       const rVal = merged.R ?? merged.L ?? merged.r ?? extractNum(/(?:半径|长)\s*[RL]?\s*=?\s*([0-9.]+)\s*m/, 1.0);
       const topForceK = extractNum(/弹力(?:大小)?(?:等于|为)\s*([0-9.]+)\s*mg/i, null);
       const vTopFromForce = topForceK != null && /最高点/.test(text) ? Math.round(Math.sqrt((topForceK + 1) * gVal * rVal) * 100) / 100 : null;
+      const isCriticalTop = /恰好(?:能|能够)?(?:到达|通过)最高点/.test(text);
+      const vTopCrit = isCriticalTop ? (isRod ? 0 : Math.round(Math.sqrt(gVal * rVal) * 100) / 100) : null;
+      const resolvedView = merged.viewPoint || viewPoint;
       return {
         modelId: 'vertical_circle',
         params: {
           supportType: merged.supportType || (isRod ? 'rod' : 'rope'),
-          viewPoint: merged.viewPoint || viewPoint,
+          viewPoint: resolvedView,
           m: merged.m ?? extractNum(/(?<![A-Za-z])m\s*=\s*([0-9.]+)/, null) ?? extractNum(/质量(?:为)?\s*([0-9.]+)\s*kg/, 1),
           R: rVal,
-          vTop: merged.vTop ?? merged.v ?? merged.v0 ?? vTopFromForce ?? extractNum(/([0-9.]+)\s*m\/s(?![²2\^])/, 4.0),
-          theta: merged.theta ?? extractNum(/([0-9.]+)\s*[°度]/, 0),
+          vTop: merged.vTop ?? merged.v ?? merged.v0 ?? vTopFromForce ?? vTopCrit ?? extractNum(/([0-9.]+)\s*m\/s(?![²2\^])/, Math.round(Math.sqrt(gVal * rVal) * 100) / 100),
+          theta: resolvedView === 'top' ? 0 : resolvedView === 'bottom' ? 180 : (merged.theta ?? extractNum(/([0-9.]+)\s*[°度]/, 0)),
           g: gVal,
         },
       };
