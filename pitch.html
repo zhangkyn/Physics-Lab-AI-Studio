@@ -698,8 +698,9 @@
         <a class="nav-dot-link active" href="#s1">痛点</a>
         <a class="nav-dot-link" href="#s2">以题搭实验</a>
         <a class="nav-dot-link" href="#s3">图解查错</a>
-        <a class="nav-dot-link" href="#s4">待解问题与展望</a>
-        <a class="nav-dot-link" href="#s5">现场体验</a>
+        <a class="nav-dot-link" href="#s4">自由搭实验</a>
+        <a class="nav-dot-link" href="#s5">待解问题与展望</a>
+        <a class="nav-dot-link" href="#s6">现场体验</a>
       </nav>
 
       <a class="cta-btn" href="./index.html">打开实验台 →</a>
@@ -818,25 +819,52 @@
               <span><strong>顺手拖滑块自己验证</strong>：查完错不用死记硬背，回到实验台把倾角或拉力调一调，规律自然记住。</span>
             </li>
           </ul>
-
-          <div class="secondary-shot-row">
-            <div class="secondary-shot-thumb" data-zoom="./assets/screen-plank.png" title="点击放大查看">
-              <img src="./assets/screen-plank.png" alt="板块模型真实双视图截图" />
-            </div>
-            <div>
-              <strong style="display:block;font-size:15px;margin-bottom:4px;">配套「自由搭实验」模式</strong>
-              <span style="font-size:13.5px;color:var(--ink-secondary);line-height:1.6;">无题也能直接点选 15 种力学专题自由调参，还能一键导出高清受力分析图，帮同学整理笔记、帮老师做课件。</span>
-            </div>
-          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 第 4 屏：目前仍待解决的问题 & 未来优化方向 -->
+  <!-- 第 4 屏：核心功能三：自由搭实验 -->
   <section class="slide slide-warm" id="s4" data-slide="4">
     <div class="container">
-      <div class="eyebrow">04 · 坦诚面对不足与下一步规划</div>
+      <div class="split-layout">
+        <div>
+          <div class="eyebrow eyebrow-blue">04 · 核心功能三：自由搭实验</div>
+          <h2 class="section-title">没有题目也能玩，<br />15 种力学专题一键自由搭建</h2>
+          <ul class="feature-points">
+            <li>
+              <span class="pt-num">1</span>
+              <span><strong>点选专题即刻生成实验图</strong>：左侧完整展开 15 种高中常考力学模型，不输入题目也能直接开启实验，适合课堂演示与预习探索。</span>
+            </li>
+            <li>
+              <span class="pt-num">2</span>
+              <span><strong>拖滑块做对照实验</strong>：自由改动质量、板长、外力和摩擦系数，画面里的受力箭头、状态提示与速度曲线立刻同步变化。</span>
+            </li>
+            <li>
+              <span class="pt-num">3</span>
+              <span><strong>导出高清图示 · 反推生成例题</strong>：支持自定义实验标题，一键导出高清 PNG 受力分析图做笔记或课件，还能按当前参数生成练习题。</span>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="shot-frame" data-zoom="./assets/screen-free.png" title="点击放大查看">
+            <div class="shot-chrome">
+              <span class="shot-dots"><i></i><i></i><i></i></span>
+              <span class="shot-caption-bar">真实界面 · 03 自由搭实验（15 大专题库展开 + 板块模型）</span>
+            </div>
+            <img src="./assets/screen-free.png" alt="Physics Lab AI Studio 自由搭实验模式真实截图" />
+          </div>
+          <div class="shot-sub">无题模式下自动展开 15 种力学模型库，支持自由调参、自定义标题与一键导出高清实验图</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第 5 屏：目前仍待解决的问题 & 未来优化方向 -->
+  <section class="slide" id="s5" data-slide="5">
+    <div class="container">
+      <div class="eyebrow">05 · 坦诚面对不足与下一步规划</div>
       <h2 class="section-title">我们目前还没有解决的问题，<br />以及接下来打算怎么打磨</h2>
 
       <div class="roadmap-grid">
@@ -885,10 +913,10 @@
     </div>
   </section>
 
-  <!-- 第 5 屏：收尾与现场邀请 -->
-  <section class="slide" id="s5" data-slide="5">
+  <!-- 第 6 屏：收尾与现场邀请 -->
+  <section class="slide slide-warm" id="s6" data-slide="6">
     <div class="container">
-      <div class="eyebrow eyebrow-blue">05 · 开箱即用，欢迎现场上手体验</div>
+      <div class="eyebrow eyebrow-blue">06 · 开箱即用，欢迎现场上手体验</div>
       <h2 class="section-title">让每个高中生手里，<br />都有一座随时能动手的物理实验室</h2>
       <p class="lead">
         与 Physics Lab 自由沙盒互补，Physics Lab AI Studio 专注“从题目到理解”的每一步，同时也预留了外接 AI 助手直接操控实验台的扩展能力。
@@ -922,7 +950,7 @@
   <!-- 极简浮动放映翻页器 -->
   <div class="slide-pager" aria-label="翻页控制">
     <button class="pager-btn" id="prevSlideBtn" type="button" title="上一屏 (←)">‹</button>
-    <span class="pager-indicator" id="pagerText">1 / 5</span>
+    <span class="pager-indicator" id="pagerText">1 / 6</span>
     <button class="pager-btn" id="nextSlideBtn" type="button" title="下一屏 (→)">›</button>
   </div>
 
