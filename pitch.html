@@ -186,6 +186,31 @@
       letter-spacing: -0.02em;
     }
 
+    .hero-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .hero-brand-name {
+      font-family: var(--serif);
+      font-size: clamp(22px, 2.4vw, 30px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .hero-brand-pill {
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      border: 1px solid rgba(16, 120, 198, 0.22);
+    }
+
     .hero-title {
       font-size: clamp(34px, 4.6vw, 56px);
       line-height: 1.22;
@@ -678,9 +703,13 @@
     </div>
   </header>
 
-  <!-- 第 1 屏：为什么做这个项目 -->
+  <!-- 第 1 屏：项目名称、封面与痛点 -->
   <section class="slide" id="s1" data-slide="1">
     <div class="container">
+      <div class="hero-brand">
+        <span class="hero-brand-name">Physics Lab</span>
+        <span class="hero-brand-pill">AI Studio</span>
+      </div>
       <div class="eyebrow">01 · 我们想解决的真实学习痛点</div>
       <h1 class="hero-title">把一道抽象的高中力学题，<br />变成可以<em>亲手拖动</em>的物理实验台</h1>
       <p class="lead">
