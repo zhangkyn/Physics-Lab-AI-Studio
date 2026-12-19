@@ -684,9 +684,16 @@
     el.uploadPlaceholder.classList.remove('hidden');
   }
 
-  // 通过本地同源代理转发 n8n（避免浏览器 CORS 跨域拦截）；离线双击打开时回退为直连
+  function isLocalLabHost() {
+    return (
+      window.location.protocol.startsWith('http') &&
+      /^(127\.0\.0\.1|localhost|\[::1\])$/.test(window.location.hostname)
+    );
+  }
+
+  // 通过本地同源代理转发 n8n（避免浏览器 CORS 跨域拦截）；GitHub Pages / 离线打开时改为直连
   async function postToN8n(targetUrl, payload) {
-    if (window.location.protocol.startsWith('http')) {
+    if (isLocalLabHost()) {
       return fetch('/api/n8n-proxy', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -700,7 +707,7 @@
     });
   }
 
-  // 调用 n8n 工作流（或本地演示回退）
+  // 调用 n8n 工作流（或本地确定性引擎自动兜底）
   async function invokeAI(action) {
     const problemText = el.problemInput.value.trim();
     const studentSolution = el.solutionInput.value.trim();
@@ -734,20 +741,30 @@
       const url = (state.config.webhookUrl || '').trim();
 
       if (url) {
-        const resp = await postToN8n(url, payload);
-        const text = await resp.text();
         try {
-          data = JSON.parse(text);
-        } catch {
-          throw new Error(`n8n 返回了非 JSON 响应（HTTP ${resp.status}）`);
-        }
-        if (!resp.ok || data.ok === false) {
-          throw new Error(data.error || `请求失败（HTTP ${resp.status}）`);
+          const resp = await postToN8n(url, payload);
+          const text = await resp.text();
+          try {
+            data = JSON.parse(text);
+          } catch {
+            throw new Error(`n8n 返回了非 JSON 响应（HTTP ${resp.status}）`);
+          }
+          if (!resp.ok || data.ok === false) {
+            throw new Error(data.error || `请求失败（HTTP ${resp.status}）`);
+          }
+        } catch (remoteErr) {
+          // 在 GitHub Pages 静态托管（CORS 限制）或现场断网时，自动平滑回退到本地确定性引擎
+          if (state.config.demoMode && problemText) {
+            data = runLocalDemoAI(payload);
+            sourceLabel = '内置确定性物理引擎（离线/静态兜底）';
+          } else {
+            throw remoteErr;
+          }
         }
       } else if (state.config.demoMode) {
-        await new Promise((r) => setTimeout(r, 550));
+        await new Promise((r) => setTimeout(r, 400));
         data = runLocalDemoAI(payload);
-        sourceLabel = '本地演示模式（未连 n8n）';
+        sourceLabel = '内置确定性物理引擎';
       } else {
         openSettingsModal();
         showToast('请先配置 n8n Webhook URL');
@@ -1120,6 +1137,57 @@
     const model = MODELS[payload.model];
     const computed = model.compute(payload.currentParams, 0);
     const sol = payload.studentSolution || '';
+
+    if (payload.model === 'equilibrium') {
+      const qIsDown = payload.currentParams.qDir === 'down';
+      const wrongQUp = qIsDown && (/斜向上|两绳均|\+\s*T_?Q\s*\*?\s*cos|336|252/i.test(sol));
+      const tp = computed.TP ?? 0;
+      const tq = computed.TQ ?? 0;
+      return {
+        ok: true,
+        action: 'diagnose',
+        verdict: wrongQUp
+          ? '发现关键方向错误：地面控制绳 Q 应为斜向下拉，而非斜向上！'
+          : '共点力平衡列式方向基本正确！',
+        level: wrongQUp ? 'fix' : 'good',
+        visualDiff: {
+          forces: [
+            { label: 'G', angle: 90, status: 'ok' },
+            { label: 'TP', angle: -90 - (payload.currentParams.alpha || 37), status: wrongQUp ? 'warn' : 'ok' },
+            { label: 'TQ', angle: qIsDown ? 90 - (payload.currentParams.beta || 53) : -90 + (payload.currentParams.beta || 53), status: wrongQUp ? 'error' : 'ok' },
+          ],
+          correctAccel: 0,
+          studentAccel: wrongQUp ? 2.8 : 0,
+        },
+        forceChecks: [
+          { name: '重力 G', status: '✓ 正确', detail: `竖直向下，G = mg = ${(computed.G ?? 0).toFixed(0)} N。` },
+          {
+            name: '高处拉绳 TP',
+            status: wrongQUp ? '✗ 数值偏小' : '✓ 正确',
+            detail: wrongQUp
+              ? `误将 TQ 竖直分量写成向上，导致 TP 算小（真实 TP ≈ ${tp.toFixed(0)} N）。`
+              : `与竖直成 α=${payload.currentParams.alpha}° 斜向上，TP ≈ ${tp.toFixed(0)} N。`,
+          },
+          {
+            name: '地面拉绳 TQ',
+            status: wrongQUp ? '✗ 方向画反' : '✓ 正确',
+            detail: wrongQUp
+              ? `题干“另一人在地面控制绳子 Q”，故 TQ 竖直分量应向下：TP·cosα - TQ·cosβ = mg（真实 TQ ≈ ${tq.toFixed(0)} N）。`
+              : `与竖直成 β=${payload.currentParams.beta}° ${qIsDown ? '斜向下' : '斜向上'}，TQ ≈ ${tq.toFixed(0)} N。`,
+          },
+        ],
+        misconceptions: wrongQUp
+          ? ['套用“两绳斜向上挂物”的惯性思维，忽略了人站在地面导致绳 Q 竖直分量向下，把减号写成了加号。']
+          : ['平衡列式方向准确，注意缓慢下降过程中总功 W = -mgh。'],
+        guidance: [
+          '先看施力人位置：高处的人拉绳 P 斜向上，地面的人拉绳 Q 斜向下。',
+          '列竖直平衡：TP·cosα = mg + TQ·cosβ；水平平衡：TP·sinα = TQ·sinβ。',
+          '拖动上方 α、β 滑块，观察两绳夹角变小时张力如何急剧增大。',
+        ],
+        nextExperiment: '试着在实验台切换「高处双绳斜向上」与「地面斜向下拉」，一眼对比两组张力为何相差 3 倍以上！',
+      };
+    }
+
     const wrongNormal = /N\s*=\s*mg(?!\s*\*?\s*cos)/i.test(sol) && (payload.model === 'incline' || payload.model === 'pull');
     const missingFriction = payload.model === 'incline' && payload.currentParams.muK > 0 && !/f|摩擦|μ/i.test(sol);
     const studentAMatch = sol.match(/a\s*=\s*([0-9.]+)/i);
@@ -1540,7 +1608,7 @@
   }
 
   function scheduleMcpStatePush(kpis) {
-    if (!window.location.protocol.startsWith('http') || !state.config.mcpEnabled) return;
+    if (!isLocalLabHost() || !state.config.mcpEnabled) return;
     if (state.mcpSyncTimer) return;
     const delay = state.playing ? 500 : 180;
     state.mcpSyncTimer = setTimeout(() => {
@@ -1550,7 +1618,7 @@
   }
 
   async function pushMcpStateNow(kpis) {
-    if (!window.location.protocol.startsWith('http') || !state.config.mcpEnabled) return;
+    if (!isLocalLabHost() || !state.config.mcpEnabled) return;
     try {
       const resp = await fetch('/api/mcp-state', {
         method: 'POST',
@@ -1630,7 +1698,7 @@
   }
 
   async function startMcpBridge() {
-    if (!window.location.protocol.startsWith('http')) return;
+    if (!isLocalLabHost()) return;
     try {
       const resp = await fetch('/api/mcp-status', { cache: 'no-store' });
       if (resp.ok) {
