@@ -1285,8 +1285,21 @@
     const targetModel = MODELS[resolved.modelId] ? resolved.modelId : state.modelId;
     const autoCorrected = Boolean(aiModelRaw && aiModelRaw !== targetModel);
 
+    // 若目标为组合模型，先切换拓扑再标准化参数，确保拓扑选项卡高亮与参数严格一致
+    if (
+      targetModel === 'composite' &&
+      resolved.params &&
+      resolved.params.topology &&
+      typeof MODELS.composite.setTopology === 'function'
+    ) {
+      MODELS.composite.setTopology(resolved.params.topology);
+    }
+
     // 用解析出的真实参数强制覆盖滑块与物理计算（禁止停留在默认 m1=3, m2=2）
     const normalized = MODELS[targetModel].normalizeParams(resolved.params);
+    if (targetModel === 'composite' && resolved.params && resolved.params.topology) {
+      normalized.topology = resolved.params.topology;
+    }
     state.customThinkingSteps = Array.isArray(data.thinkingSteps) ? data.thinkingSteps : null;
     state.revealedSteps.clear();
 
