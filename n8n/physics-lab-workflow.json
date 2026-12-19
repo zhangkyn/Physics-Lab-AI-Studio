@@ -1,0 +1,356 @@
+{
+  "name": "知行·高中物理实验室 AI 工作流（Gemma-4-31B 多模态识图版）",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "physics-lab-ai",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "b7f1e8c1-1111-4a01-9a01-000000000001",
+      "name": "Webhook 接收前端请求",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [180, 320],
+      "webhookId": "physics-lab-ai"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ===== 教师可配置区 =====\nconst ALLOWED_CLASS_CODES = ['PHYS2026', 'LAB101']; // 可修改为你的课堂码\n// =========================\n\nconst raw = $input.first().json;\nconst body = raw.body || raw;\nconst action = String(body.action || '').trim();\nconst classCode = String(body.classCode || '').trim();\n\nif (!ALLOWED_CLASS_CODES.includes(classCode)) {\n  return [{\n    json: {\n      route: 'unauthorized',\n      response: {\n        ok: false,\n        error: '课堂码无效或未填写，请向老师获取正确的课堂码（默认 PHYS2026）。'\n      }\n    }\n  }];\n}\n\nif (action === 'ping') {\n  return [{\n    json: {\n      route: 'ping',\n      response: {\n        ok: true,\n        message: '知行物理实验室 n8n 工作流（Gemma-4-31B 多模态版）连接正常！'\n      }\n    }\n  }];\n}\n\nconst problemText = String(body.problemText || '');\nconst studentSolution = String(body.studentSolution || '');\nconst currentModel = String(body.model || 'incline');\nconst currentParams = body.currentParams || {};\nconst imageBase64 = typeof body.imageBase64 === 'string' && body.imageBase64.startsWith('data:image/')\n  ? body.imageBase64\n  : '';\n\nlet systemPrompt = '';\nlet userPrompt = '';\n\nif (action === 'build_experiment') {\n  systemPrompt = `你是高中物理力学实验建模与识图助手。请根据文字或图片中的物理题，先准确识别题目文字，再严格匹配最准确的 modelType、提取全部真实数值参数（禁止留空或套用默认小数值）并给出 phase 运动阶段与分步思考引导。请只返回合法纯 JSON（不要输出 markdown 代码块）。公式书写严格遵循中国高中物理教材规范：使用普通中文下标与数学符号（如 f地、f静、F合、mg sinθ、μk、μs、°、√、²、·），严禁使用编程代码写法（禁止 f_ground、*、** 等），严禁使用 LaTeX 反斜杠命令（如 \\frac、\\theta）。\n特别区分规则：\n- 若两端物体均竖直悬空（阿特伍德机，无地面/桌面与摩擦），选 modelType=\"pulley\"；\n- 若一物体在水平地面/桌面（含摩擦 μ、外力 F、拉力倾角 θ）经定滑轮连竖直悬物/井内重物（含深度 h），必选 modelType=\"pulley_table\"，且必须准确填入 m（悬物）、M（地面物块）、mu、theta、h、F（若题干说恰好匀速未直接给 F，请算出 F 填入数字）；\n- 传送带选 \"conveyor\"；滑块-木板/薄板叠放选 \"plank\"；竖直面圆周（绳/内轨/杆/管）选 \"vertical_circle\"；卫星变轨/行星轨道选 \"orbit\"；双绳吊运/共点力平衡选 \"equilibrium\"。\n严格 JSON Schema：\n{\n  \"extractedProblem\": \"完整识别并整理后的题目文字\",\n  \"modelType\": \"incline\" | \"pull\" | \"pulley\" | \"pulley_table\" | \"conveyor\" | \"plank\" | \"vertical_circle\" | \"orbit\" | \"equilibrium\" | \"projectile\" | \"circular\" | \"vertical\" | \"spring\" | \"collision\" | \"composite\",\n  \"model\": \"与 modelType 保持一致\",\n  \"phase\": \"uniform\" | \"accelerate\" | \"horizontal_accel\" | \"min_time\" | \"decelerate\" | \"static\" | \"co_move\" | \"slip\",\n  \"params\": {\n    \"说明\": \"只填纯数字与枚举（不要带单位）：pulley_table(m,M,F,theta,mu,h,tCut,g) / pulley(m1,m2,g) / conveyor(beltType,dir,m,theta,mu,v0,vBelt,L,g) / plank(forceOn,m,M,F,v0,mu1,mu2,g) / vertical_circle(supportType,viewPoint,m,R,vTop,theta,g) / orbit(orbitStage,r1,r2,GM,m) / equilibrium(qDir,m,alpha,beta,h,g) / incline(m,theta,muK,muS,g) / pull(m,F,alpha,mu,g) / projectile(v0,h0,m,g) / circular(m,L,theta,g) / vertical(v0,h0,m,g) / spring(m,k,A,g) / collision(m1,v1,m2,v2,e) / composite(topology,mA,mB,theta,mu,k,x0,g)\"\n  },\n  \"summary\": \"一句话说明识别的模型和提取的关键条件\",\n  \"formulaHint\": \"给学生的实验观察与控制变量建议\",\n  \"thinkingSteps\": [\n    { \"title\": \"1. 审题建模\", \"hint\": \"思考引导提示\", \"result\": \"本步化简后的规范推导或代入计算结果\" }\n  ]\n}`;\n  userPrompt = imageBase64\n    ? `用户上传了一张物理题目图片。补充文字：${problemText || '无'}。请先识别图片中的完整题目文字填入 extractedProblem，再识别模型与参数并输出纯 JSON。`\n    : `当前选中模型：${currentModel}\\n题目内容：${problemText}\\n请提取模型与参数并严格输出纯 JSON。`;\n} else {\n  systemPrompt = `你是擅长图形化纠错的高中物理老师。请结合题目、当前实验参数和学生解法（含可能上传的手写受力图/解题照片），分析对错并输出供前端画布对比演示的纯 JSON（不要输出 markdown 代码块）。公式书写使用中国高中物理教材规范符号（如 f地、F合、mg cosθ、μ、·、²），严禁使用代码写法（禁止 f_ground、*）和 LaTeX 反斜杠，格式如下：\n{\n  \"verdict\": \"简短总体评价\",\n  \"level\": \"good\" | \"warn\" | \"fix\",\n  \"visualDiff\": {\n    \"forces\": [ { \"label\": \"G\", \"angle\": 90, \"status\": \"ok\" | \"warn\" | \"error\" | \"missing\" } ],\n    \"correctAccel\": 3.27,\n    \"studentAccel\": 3.0\n  },\n  \"forceChecks\": [\n    { \"name\": \"重力 G\", \"status\": \"✓ 正确\", \"detail\": \"具体核对说明\" }\n  ],\n  \"misconceptions\": [\"学生解法中的易错点或漏洞\"],\n  \"guidance\": [\"分步订正引导（启发式）\"],\n  \"nextExperiment\": \"建议学生在实验台通过控制变量验证的小任务\"\n}`;\n  userPrompt = `物理模型：${currentModel}\\n当前实验参数：${JSON.stringify(currentParams)}\\n题目：${problemText}\\n学生文字解法：${studentSolution || '见上传图片'}\\n请严格输出纯 JSON。`;\n}\n\nreturn [{\n  json: {\n    route: imageBase64 ? 'llm_vision' : 'llm',\n    action,\n    currentModel,\n    systemPrompt,\n    userPrompt,\n    imageBase64\n  }\n}];"
+      },
+      "id": "b7f1e8c1-1111-4a01-9a01-000000000002",
+      "name": "鉴权与 Prompt 构建",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [420, 320]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "ping",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ping"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "llm",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "llm"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.route }}",
+                    "rightValue": "llm_vision",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "llm_vision"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "b7f1e8c1-1111-4a01-9a01-000000000003",
+      "name": "请求路由分发",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [660, 320]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.userPrompt }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "={{ $json.systemPrompt }}"
+            }
+          ]
+        }
+      },
+      "id": "b7f1e8c1-1111-4a01-9a01-000000000004",
+      "name": "调用内部大模型（纯文本）",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.4,
+      "position": [940, 240]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.userPrompt }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "={{ $json.systemPrompt }}"
+            },
+            {
+              "type": "HumanMessagePromptTemplate",
+              "messageType": "imageUrl",
+              "imageUrl": "={{ $json.imageBase64 }}"
+            }
+          ]
+        }
+      },
+      "id": "b7f1e8c1-1111-4a01-9a01-000000000010",
+      "name": "调用内部大模型（多模态识图）",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.4,
+      "position": [940, 440]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "b7f1e8c1-1111-4a01-9a01-000000000009",
+      "name": "Gemma-4-31B 模型",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [940, 660]
+    },
+    {
+      "parameters": {
+        "jsCode": "const prev = $('鉴权与 Prompt 构建').first().json;\nconst llmResp = $input.first().json;\nconst rawText = String(llmResp.text || llmResp.output || llmResp.content || '{}');\n\nlet parsed = {};\ntry {\n  const match = rawText.match(/\\{[\\s\\S]*\\}/);\n  let jsonStr = match ? match[0] : rawText;\n  jsonStr = jsonStr.replace(/(\\\\\\\\)|\\\\([dt]?frac|sqrt|vec|overrightarrow|tan|theta|times|to|tau|text|mathrm|beta|rho|neq|ne|right|left)\\b/g, (m, esc, cmd) => (esc ? esc : '\\\\\\\\' + cmd));\n  jsonStr = jsonStr.replace(/\\\\(?!([\"\\\\\\/bfnrtu]))/g, '\\\\\\\\');\n  parsed = JSON.parse(jsonStr);\n} catch (e) {\n  return [{\n    json: {\n      ok: false,\n      error: '大模型返回内容无法解析为 JSON，请重试。',\n      raw: rawText\n    }\n  }];\n}\n\nreturn [{\n  json: {\n    ok: true,\n    action: prev.action,\n    ...parsed\n  }\n}];"
+      },
+      "id": "b7f1e8c1-1111-4a01-9a01-000000000005",
+      "name": "解析 AI 结构化结果",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1280, 320]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        }
+      },
+      "id": "b7f1e8c1-1111-4a01-9a01-000000000006",
+      "name": "返回 AI 结果",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1520, 320]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.response }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        }
+      },
+      "id": "b7f1e8c1-1111-4a01-9a01-000000000007",
+      "name": "返回测试成功",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [940, 60]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.response }}",
+        "options": {
+          "responseCode": 401,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        }
+      },
+      "id": "b7f1e8c1-1111-4a01-9a01-000000000008",
+      "name": "返回课堂码错误",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1280, 560]
+    }
+  ],
+  "connections": {
+    "Webhook 接收前端请求": {
+      "main": [
+        [
+          {
+            "node": "鉴权与 Prompt 构建",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "鉴权与 Prompt 构建": {
+      "main": [
+        [
+          {
+            "node": "请求路由分发",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "请求路由分发": {
+      "main": [
+        [
+          {
+            "node": "返回测试成功",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "调用内部大模型（纯文本）",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "调用内部大模型（多模态识图）",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "返回课堂码错误",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemma-4-31B 模型": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "调用内部大模型（纯文本）",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "调用内部大模型（多模态识图）",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "调用内部大模型（纯文本）": {
+      "main": [
+        [
+          {
+            "node": "解析 AI 结构化结果",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "调用内部大模型（多模态识图）": {
+      "main": [
+        [
+          {
+            "node": "解析 AI 结构化结果",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "解析 AI 结构化结果": {
+      "main": [
+        [
+          {
+            "node": "返回 AI 结果",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

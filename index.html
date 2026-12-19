@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>知行 · 高中物理实验室 | AI 交互式力学仿真与图解诊断</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- 顶部导航 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <ellipse cx="16" cy="16" rx="13" ry="5.5" transform="rotate(35 16 16)" stroke="currentColor" stroke-width="1.8"/>
+            <ellipse cx="16" cy="16" rx="13" ry="5.5" transform="rotate(-35 16 16)" stroke="currentColor" stroke-width="1.8"/>
+            <circle cx="16" cy="16" r="2.8" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">知行 · 高中物理实验室</div>
+          <div class="brand-sub">以题搭图 · 引导推导 · 解法图解诊断 · 自由搭实验</div>
+        </div>
+      </div>
+
+      <!-- 三大核心模式切换 -->
+      <nav class="mode-switcher" role="tablist" aria-label="实验模式">
+        <button class="mode-btn active" data-mode="problem" role="tab" aria-selected="true" type="button">
+          <em>01</em> 以题搭实验
+        </button>
+        <button class="mode-btn" data-mode="diagnose" role="tab" aria-selected="false" type="button">
+          <em>02</em> 解法图解诊断
+        </button>
+        <button class="mode-btn" data-mode="free" role="tab" aria-selected="false" type="button">
+          <em>03</em> 自由搭实验
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="status-chip" id="openSettingsBtn" type="button" title="配置 n8n 工作流连接">
+          <span class="status-dot" id="n8nStatusDot"></span>
+          <span id="n8nStatusText">本地演示模式</span>
+          <svg class="icon-sm" viewBox="0 0 20 20" fill="none">
+            <path d="M10 12.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M16.2 12.2a1.3 1.3 0 00.26 1.43l.05.05a1.58 1.58 0 11-2.23 2.23l-.05-.05a1.3 1.3 0 00-1.43-.26 1.3 1.3 0 00-.79 1.19v.14a1.58 1.58 0 11-3.16 0v-.07a1.3 1.3 0 00-.85-1.19 1.3 1.3 0 00-1.43.26l-.05.05a1.58 1.58 0 11-2.23-2.23l.05-.05a1.3 1.3 0 00.26-1.43 1.3 1.3 0 00-1.19-.79h-.14a1.58 1.58 0 110-3.16h.07a1.3 1.3 0 001.19-.85 1.3 1.3 0 00-.26-1.43l-.05-.05a1.58 1.58 0 112.23-2.23l.05.05a1.3 1.3 0 001.43.26h.06a1.3 1.3 0 00.79-1.19v-.14a1.58 1.58 0 113.16 0v.07a1.3 1.3 0 00.79 1.19 1.3 1.3 0 001.43-.26l.05-.05a1.58 1.58 0 112.23 2.23l-.05.05a1.3 1.3 0 00-.26 1.43v.06a1.3 1.3 0 001.19.79h.14a1.58 1.58 0 110 3.16h-.07a1.3 1.3 0 00-1.19.79z" stroke="currentColor" stroke-width="1.4"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主工作区 -->
+  <main class="workspace">
+    <!-- 左侧：力学专题库 + 题目/解法/自由搭建控制区 -->
+    <aside class="panel left-panel">
+      <div class="panel-header">
+        <div>
+          <span class="eyebrow" id="leftEyebrow">高中力学研究问题库</span>
+          <h2 class="panel-title" id="leftTitle">选择研究类型或输入题目</h2>
+        </div>
+        <button class="btn-ghost btn-sm" id="nextSampleBtn" type="button">换新题</button>
+      </div>
+
+      <!-- 14大高中力学核心专题一键搭图 -->
+      <div class="topic-grid" role="tablist" aria-label="高中力学核心专题">
+        <button class="topic-card active" data-model="incline" type="button">
+          <strong>斜面滑块</strong><span>受力分解·摩擦</span>
+        </button>
+        <button class="topic-card" data-model="pull" type="button">
+          <strong>水平斜拉</strong><span>拉力分解·牛二</span>
+        </button>
+        <button class="topic-card" data-model="pulley" type="button">
+          <strong>竖直滑轮</strong><span>阿特伍德机</span>
+        </button>
+        <button class="topic-card topic-card-new" data-model="pulley_table" type="button">
+          <div class="topic-wide-head"><strong>水平+悬挂滑轮</strong><span class="topic-tag">重点</span></div>
+          <span>枯井/桌面·拉重物</span>
+        </button>
+        <button class="topic-card topic-card-new" data-model="conveyor" type="button">
+          <div class="topic-wide-head"><strong>传送带模型</strong><span class="topic-tag">高频</span></div>
+          <span>水平/倾斜·共速判别</span>
+        </button>
+        <button class="topic-card topic-card-new" data-model="plank" type="button">
+          <div class="topic-wide-head"><strong>板块模型</strong><span class="topic-tag">高频</span></div>
+          <span>滑块木板·双摩擦力</span>
+        </button>
+        <button class="topic-card topic-card-new" data-model="vertical_circle" type="button">
+          <div class="topic-wide-head"><strong>竖直面圆周</strong><span class="topic-tag">高频</span></div>
+          <span>绳轨/杆管·临界速度</span>
+        </button>
+        <button class="topic-card topic-card-new" data-model="orbit" type="button">
+          <div class="topic-wide-head"><strong>卫星变轨</strong><span class="topic-tag">天体</span></div>
+          <span>轨道1·2·3·点火变轨</span>
+        </button>
+        <button class="topic-card topic-card-new" data-model="equilibrium" type="button">
+          <div class="topic-wide-head"><strong>共点力平衡</strong><span class="topic-tag">高频</span></div>
+          <span>双绳吊运·三力动态平衡</span>
+        </button>
+        <button class="topic-card" data-model="projectile" type="button">
+          <strong>平抛运动</strong><span>曲线运动分解</span>
+        </button>
+        <button class="topic-card" data-model="circular" type="button">
+          <strong>圆锥摆</strong><span>水平圆周·向心力</span>
+        </button>
+        <button class="topic-card" data-model="vertical" type="button">
+          <strong>竖直抛体</strong><span>上抛·自由落体</span>
+        </button>
+        <button class="topic-card" data-model="spring" type="button">
+          <strong>弹簧振子</strong><span>简谐·胡克定律</span>
+        </button>
+        <button class="topic-card" data-model="collision" type="button">
+          <strong>两球碰撞</strong><span>动量·能量守恒</span>
+        </button>
+        <button class="topic-card topic-card-wide" data-model="composite" type="button">
+          <strong>斜面组合</strong><span>斜面定滑轮连接体 · 斜面弹簧滑块</span>
+        </button>
+      </div>
+
+      <!-- 自由搭实验模式提示卡片（仅自由模式显示） -->
+      <div class="free-mode-card hidden" id="freeModeCard">
+        <div class="free-mode-badge">无题自由搭建模式</div>
+        <p class="free-mode-desc">点击上方任意力学专题，右侧即刻生成基础实验图与受力分析图。你可以直接拖动参数滑块、自定义实验标题，或一键导出高清实验图示用于课堂演示。</p>
+        <div class="field-group">
+          <label class="field-label" for="customTitleInput">自定义实验标题（可选）</label>
+          <input id="customTitleInput" class="input-compact" type="text" placeholder="例如：高一物理 · 临界静摩擦演示实验" />
+        </div>
+        <div class="free-mode-actions">
+          <button class="btn-primary" id="exportPngLeftBtn" type="button">导出高清实验图 (PNG)</button>
+          <button class="btn-outline" id="genProblemFromParamsBtn" type="button">按当前参数生成例题</button>
+        </div>
+      </div>
+
+      <!-- 题目输入区（以题搭实验 & 解法诊断模式显示） -->
+      <div id="problemSection" class="mode-section">
+        <div class="field-group">
+          <label class="field-label" for="problemInput">力学题目或补充条件</label>
+          <textarea id="problemInput" class="textarea" rows="3" placeholder="输入任意力学题目，点击「AI 搭实验」自动建模、搭图并给出分步思考引导…"></textarea>
+        </div>
+
+        <div class="field-group">
+          <div class="upload-zone" id="uploadZone">
+            <input type="file" id="imageInput" accept="image/*" hidden />
+            <div class="upload-placeholder" id="uploadPlaceholder">
+              <svg class="upload-icon" viewBox="0 0 24 24" fill="none">
+                <path d="M4 16l4.6-4.6a2 2 0 012.8 0L16 16m-2-2l1.6-1.6a2 2 0 012.8 0L20 14M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span class="upload-title">拍照或上传题目 / 手写受力图</span>
+              <span class="upload-hint">请遮挡姓名、学校和面部 · 点击 AI 按钮后才提交</span>
+            </div>
+            <div class="upload-preview hidden" id="uploadPreview">
+              <img id="previewImg" alt="已选图片预览" />
+              <button class="preview-remove" id="removeImgBtn" type="button" title="移除图片">×</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 学生解法区（诊断模式高亮展开，题目模式也可直接填写） -->
+      <div id="solutionSection" class="mode-section">
+        <div class="field-group">
+          <div class="label-row">
+            <label class="field-label" for="solutionInput">学生解法或受力分析</label>
+            <div class="symbol-bar" aria-label="快捷物理符号">
+              <button type="button" class="sym-btn" data-sym="θ">θ</button>
+              <button type="button" class="sym-btn" data-sym="μ">μ</button>
+              <button type="button" class="sym-btn" data-sym="²">²</button>
+              <button type="button" class="sym-btn" data-sym="√">√</button>
+              <button type="button" class="sym-btn" data-sym="sinθ">sinθ</button>
+              <button type="button" class="sym-btn" data-sym="cosθ">cosθ</button>
+            </div>
+          </div>
+          <textarea id="solutionInput" class="textarea" rows="3" placeholder="写下你的受力分析、列式依据或算出的加速度（例如：N=mg, f=μmg, a=3.0 m/s²），点「AI 图解诊断」查看对错图示对比…"></textarea>
+        </div>
+      </div>
+
+      <!-- 课堂码与 AI 操作 -->
+      <div class="ai-box" id="aiBox">
+        <div class="classcode-row">
+          <label class="field-label-inline" for="classCodeInput">课堂码</label>
+          <input id="classCodeInput" class="input-compact" type="text" placeholder="由老师提供（演示模式可留空）" />
+        </div>
+        <div class="ai-actions">
+          <button class="btn-primary" id="aiBuildBtn" type="button">
+            <span class="btn-spinner hidden"></span>
+            <svg class="icon-sm" viewBox="0 0 20 20" fill="none">
+              <path d="M10 2l1.8 4.6L16.5 8l-4.7 1.4L10 14l-1.8-4.6L3.5 8l4.7-1.4L10 2z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            </svg>
+            AI 搭实验
+          </button>
+          <button class="btn-secondary" id="aiDiagnoseBtn" type="button">
+            <span class="btn-spinner hidden"></span>
+            <svg class="icon-sm" viewBox="0 0 20 20" fill="none">
+              <path d="M9 12l2 2 4-4m5 0a9 9 0 11-18 0 9 9 0 0118 0z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            AI 图解诊断
+          </button>
+        </div>
+        <p class="ai-footnote">
+          基础仿真与 15 大专题自由搭图可离线使用；支持 <strong>n8n 工作流</strong> 与 <strong>MCP Agent</strong> 双驱动。<button type="button" class="link-btn" id="inlineConfigBtn">配置 n8n / MCP</button>
+        </p>
+      </div>
+    </aside>
+
+    <!-- 右侧：仿真实验台 + 思考过程引导 + AI 图形化诊断 -->
+    <section class="right-column">
+      <!-- 仿真卡片 -->
+      <div class="panel sim-panel">
+        <div class="panel-header sim-header">
+          <div>
+            <span class="eyebrow" id="simEyebrow">交互式实验图与受力分析</span>
+            <h1 class="sim-title" id="simTitle">斜面上的滑块</h1>
+            <p class="sim-desc" id="simDesc"></p>
+          </div>
+          <div class="sim-header-right">
+            <div class="view-toggle" id="viewLayerToggle" role="group" aria-label="图示图层切换">
+              <button type="button" class="view-toggle-btn" data-view="scene_only" title="仅显示简洁题目原图">仅看题目原图</button>
+              <button type="button" class="view-toggle-btn active" data-view="full" title="同时显示运动示意与受力分析图">显示受力分析图</button>
+            </div>
+            <label class="toggle-chip" id="decomposeToggleWrap" title="显示力的正交分解矢量">
+              <input type="checkbox" id="showDecompose" checked />
+              <span>正交分解</span>
+            </label>
+            <button class="btn-outline btn-sm" id="exportPngBtn" type="button" title="导出当前实验与受力合成图">导出图示</button>
+            <span class="state-badge ready" id="simStateBadge">准备就绪</span>
+          </div>
+        </div>
+
+        <!-- 统一模型子模式与工况栏（滑轮拆分/传送带/板块/圆周/变轨共用） -->
+        <div class="composite-bar hidden" id="modelSubBar">
+          <div class="composite-bar-top">
+            <span class="composite-label" id="modelSubLabel">子模式切换</span>
+            <div class="topo-tabs" id="modelSubSwitches"></div>
+          </div>
+          <div class="stage-presets hidden" id="modelSubPresets"></div>
+        </div>
+
+        <!-- 组合积木装配栏（仅斜面组合模式显示） -->
+        <div class="composite-bar hidden" id="compositeBar">
+          <div class="composite-bar-top">
+            <span class="composite-label">积木拓扑组合</span>
+            <div class="topo-tabs" id="topoTabs" role="tablist" aria-label="组合拓扑">
+              <button type="button" class="topo-tab active" data-topo="table_pulley">井口/平台滑轮+外力</button>
+              <button type="button" class="topo-tab" data-topo="incline_pulley">斜面+顶端定滑轮</button>
+              <button type="button" class="topo-tab" data-topo="stacked_blocks">叠块/板块双体</button>
+              <button type="button" class="topo-tab" data-topo="incline_spring">斜面+弹簧振子</button>
+            </div>
+          </div>
+          <div class="composite-bar-meta">
+            <div class="block-chips" id="compositeBlocksRow"></div>
+            <div class="stage-presets" id="compositePresetsRow"></div>
+          </div>
+        </div>
+
+        <!-- 双视图画布 -->
+        <div class="stage-grid" id="stageGrid">
+          <div class="canvas-card">
+            <div class="canvas-card-title">
+              <span>模型 · 运动示意</span>
+              <span class="canvas-meta" id="sceneMeta">沿面位移 0.00 m</span>
+            </div>
+            <canvas id="sceneCanvas" width="600" height="320"></canvas>
+          </div>
+          <div class="canvas-card fbd-card">
+            <div class="canvas-card-title">
+              <span>受力分析图</span>
+              <span class="canvas-meta" id="fbdMeta">合力实时矢量</span>
+            </div>
+            <canvas id="fbdCanvas" width="320" height="320"></canvas>
+          </div>
+        </div>
+
+        <!-- 实时数据 KPI -->
+        <div class="kpi-grid" id="kpiGrid"></div>
+
+        <!-- 播放与时间轴控制 -->
+        <div class="playback-bar">
+          <div class="playback-buttons">
+            <button class="btn-primary btn-play" id="playPauseBtn" type="button">
+              <svg class="icon-sm" id="playIcon" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M6.5 4.5l10 5.5-10 5.5v-11z"/>
+              </svg>
+              <span id="playBtnText">运行</span>
+            </button>
+            <button class="btn-outline" id="resetBtn" type="button">复位</button>
+          </div>
+          <div class="timeline-wrap">
+            <input type="range" id="timeSlider" min="0" max="3" step="0.01" value="0" aria-label="实验时间进度" />
+            <span class="time-readout" id="timeReadout">0.00 / 3.00 s</span>
+          </div>
+          <select id="speedSelect" class="select-compact" aria-label="倍速选择">
+            <option value="0.25">0.25x</option>
+            <option value="0.5">0.5x</option>
+            <option value="1" selected>1x</option>
+            <option value="1.5">1.5x</option>
+            <option value="2">2x</option>
+          </select>
+        </div>
+
+        <!-- 控制变量参数区 -->
+        <div class="params-section">
+          <div class="params-header">
+            <span class="params-title">控制变量参数（直接调参实时重绘实验图）</span>
+            <span class="params-tip" id="paramsTip"></span>
+          </div>
+          <div class="params-grid" id="paramsGrid"></div>
+        </div>
+
+        <!-- 公式与实时曲线区 -->
+        <div class="insights-grid">
+          <div class="formula-card">
+            <div class="formula-badge">物理规律与当前计算</div>
+            <div class="formula-main" id="formulaMain"></div>
+            <div class="formula-sub" id="formulaSub"></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-header">
+              <span class="chart-title" id="chartTitle">速度-时间 (v-t) 曲线</span>
+              <div class="chart-switch">
+                <button type="button" class="chart-tab active" data-chart="v">v-t</button>
+                <button type="button" class="chart-tab" data-chart="x">x-t</button>
+              </div>
+            </div>
+            <canvas id="chartCanvas" width="420" height="128"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- 思考过程与分步引导计算面板 -->
+      <div class="panel thinking-panel" id="thinkingPanel">
+        <div class="panel-header">
+          <div>
+            <span class="eyebrow">启发式思考引导</span>
+            <h2 class="panel-title">解题思考过程与引导计算</h2>
+          </div>
+          <div class="ai-result-actions">
+            <button class="btn-outline btn-sm" id="revealAllStepsBtn" type="button">展开全部计算结果</button>
+          </div>
+        </div>
+        <div class="steps-list" id="thinkingStepsList"></div>
+      </div>
+
+      <!-- AI 反馈与图形化对错诊断面板 -->
+      <div class="panel ai-result-panel hidden" id="aiResultPanel">
+        <div class="panel-header">
+          <div class="ai-result-title-wrap">
+            <span class="eyebrow" id="aiResultEyebrow">AI 反馈</span>
+            <h2 class="panel-title" id="aiResultTitle">诊断结果</h2>
+          </div>
+          <div class="ai-result-actions">
+            <span class="source-badge" id="aiSourceBadge">n8n 工作流</span>
+            <button class="btn-ghost btn-sm" id="closeAiResultBtn" type="button">收起</button>
+          </div>
+        </div>
+        <div class="ai-result-body" id="aiResultBody"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- n8n & MCP 配置弹窗 -->
+  <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <div>
+          <h3 id="settingsTitle">AI 驱动配置（n8n 工作流 + MCP Agent）</h3>
+          <p class="modal-sub">保留原有 n8n Webhook，同时开放标准 MCP 协议供 Claude / Cursor / Antigravity 等 Agent 直接操控实验台</p>
+        </div>
+        <button class="modal-close" id="closeSettingsBtn" type="button" aria-label="关闭">×</button>
+      </div>
+
+      <div class="modal-body modal-body-scroll">
+        <div class="settings-section-title">1. n8n 工作流（原有通道）</div>
+        <div class="field-group">
+          <label class="field-label" for="webhookUrlInput">n8n Webhook URL（POST）</label>
+          <input id="webhookUrlInput" class="input-full" type="url" placeholder="https://thirdparty-n8n.12times.cn/webhook/physics-lab-ai" />
+          <p class="field-help">在 n8n 导入 <code>n8n/physics-lab-workflow.json</code> 并开启（Active）后，复制 Production Webhook URL 粘贴到此处。</p>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="defaultClassCodeInput">默认课堂码</label>
+          <input id="defaultClassCodeInput" class="input-full" type="text" placeholder="例如：PHYS2026" />
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="demoModeCheckbox" checked />
+          <span>
+            <strong>未连接 n8n 时启用本地演示模拟</strong>
+            <small>开启后，即使尚未部署 n8n Webhook，也可以体验完整的 AI 搭实验与图形化对错诊断流程。</small>
+          </span>
+        </label>
+
+        <div class="test-result hidden" id="testResultBox"></div>
+
+        <hr class="modal-divider" />
+
+        <div class="settings-section-title">
+          <span>2. MCP Agent 接入（与 n8n 并存）</span>
+          <span class="mcp-pill" id="mcpBridgeStatusBadge">检测中…</span>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="mcpEnabledCheckbox" checked />
+          <span>
+            <strong>允许外部 MCP Agent 实时驱动实验台</strong>
+            <small>开启后，任何接入本机 MCP 的 Agent/Harness 均可读取实验状态、切换模型、调参、控制播放并推送图解诊断。</small>
+          </span>
+        </label>
+
+        <div class="field-group">
+          <label class="field-label" for="mcpEndpointInput">MCP Streamable HTTP 端点（推荐直连）</label>
+          <div class="copy-row">
+            <input id="mcpEndpointInput" class="input-full input-mono" type="text" readonly value="http://127.0.0.1:8765/mcp" />
+            <button class="btn-outline btn-sm" id="copyMcpUrlBtn" type="button">复制地址</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="label-row">
+            <label class="field-label">客户端 <code>mcpServers</code> 配置示例（复制到 Cursor / Claude / Codex / Antigravity）</label>
+            <button class="btn-outline btn-sm" id="copyMcpConfigBtn" type="button">复制 JSON</button>
+          </div>
+          <pre class="mcp-code" id="mcpConfigSnippet"></pre>
+          <p class="field-help">若客户端仅支持 Stdio 协议，可使用项目内 <code>mcp/mcp_server.ps1</code>（Windows 零依赖）或 <code>mcp/mcp_server.py</code>（Python），详见 <code>mcp/README.md</code>。</p>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-outline" id="testWebhookBtn" type="button">测试 n8n 连接</button>
+        <div class="modal-footer-right">
+          <button class="btn-ghost" id="cancelSettingsBtn" type="button">取消</button>
+          <button class="btn-primary" id="saveSettingsBtn" type="button">保存配置</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 提示 -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="./draw-utils.js?v=2"></script>
+  <script src="./models.js?v=12"></script>
+  <script src="./advanced-models.js?v=6"></script>
+  <script src="./composite-engine.js?v=3"></script>
+  <script src="./app.js?v=16"></script>
+</body>
+</html>
