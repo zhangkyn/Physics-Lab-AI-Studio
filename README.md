@@ -1,5 +1,8 @@
 # Physics Lab AI Studio（15 大力学模型 · n8n & MCP 双驱动）
 
+- **在线试玩（GitHub Pages）**：https://zhangkyn.github.io/Physics-Lab-AI-Studio/
+- **90 秒黑客松路演页**：https://zhangkyn.github.io/Physics-Lab-AI-Studio/pitch.html
+
 与 [`YshAndrew/Physics-Lab`](https://github.com/YshAndrew/Physics-Lab) 统一视觉体系的姊妹产品线：前者聚焦自由刚体沙盒，**Physics Lab AI Studio** 聚焦高中力学「以题搭图 → 引导推导 → 图解诊断」全流程闭环。**零前端打包依赖**（原生 HTML/CSS/JS + Canvas 2D）、**手写确定性物理求解器**，同时支持 **n8n 工作流** 与 **标准 MCP（Model Context Protocol）** 双 AI 驱动——任何可配 MCP 的 Agent / Harness（Claude Desktop、Cursor、Antigravity、Codex 等）均可直连并实时操控实验台。
 
 ## 核心能力
