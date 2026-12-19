@@ -13,6 +13,12 @@
   - 保留原有 **n8n Webhook**（`/api/n8n-proxy` + `n8n/physics-lab-workflow.json`），支持图文识题、AI 搭实验与解法图解诊断。
   - 新增标准 **MCP Server**（Streamable HTTP `POST /mcp` + Stdio `mcp/mcp_server.ps1` / `mcp/mcp_server.py`），暴露 7 个工具与 2 个资源，支持外部 Agent 实时读写实验台状态、确定性验算物理量、自动建模调参、控制播放并推送可视化诊断。
 
+## 90 秒黑客松路演与现场离线运行
+
+- **90 秒路演逐字稿与分镜**：见 [`PITCH_90S.md`](./PITCH_90S.md)（严格对齐 0-15s 痛点 / 15-50s 演示 / 50-70s 踩坑复盘与改进 / 70-90s 离线与 MCP 收尾）。
+- **大屏路演页**：直接打开 [`pitch.html`](./pitch.html)。
+- **断网 / U 盘开箱即用**：前端零依赖，断网环境下直接双击 `index.html` 即可流畅体验全部 15 大力学模型与本地演示模式。
+
 ## 快速启动
 
 ### Windows（零依赖，无需安装 Python / Node）

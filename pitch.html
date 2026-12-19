@@ -3,796 +3,331 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>知行 · 高中物理实验室 — 路演介绍</title>
+  <title>知行 · 高中物理实验室 — 90 秒黑客松路演</title>
   <style>
     :root {
       --bg: #faf9f5;
       --bg-warm: #f2efe7;
       --surface: #ffffff;
       --ink: #191918;
-      --ink-secondary: #5c5952;
+      --ink-secondary: #52504a;
       --ink-muted: #8a867e;
       --accent: #d97757;
-      --accent-dark: #c05f3e;
       --accent-soft: #f8ebe5;
-      --sage: #2f5d50;
-      --sage-soft: #e9f2ee;
-      --border: rgba(25, 25, 24, 0.09);
-      --border-strong: rgba(25, 25, 24, 0.16);
-      --radius-md: 16px;
-      --radius-lg: 24px;
-      --shadow-soft: 0 12px 36px rgba(25, 25, 24, 0.05);
-      --serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, "Times New Roman", serif;
+      --sage: #0f6252;
+      --sage-soft: #e6f4f0;
+      --border: rgba(25, 25, 24, 0.1);
+      --radius: 18px;
+      --shadow: 0 12px 32px rgba(25, 25, 24, 0.06);
       --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
     }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
+    * { box-sizing: border-box; }
     body {
       margin: 0;
       background: var(--bg);
       color: var(--ink);
       font-family: var(--sans);
-      font-size: 16px;
-      line-height: 1.65;
-      -webkit-font-smoothing: antialiased;
+      line-height: 1.6;
     }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    .container {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 0 28px;
-    }
-
-    /* 顶部极简导航 */
     .nav {
       position: sticky;
       top: 0;
-      z-index: 30;
-      background: rgba(250, 249, 245, 0.86);
-      backdrop-filter: blur(12px);
+      z-index: 20;
+      background: rgba(250, 249, 245, 0.9);
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
-
     .nav-inner {
-      height: 68px;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 20px;
+      gap: 16px;
     }
-
     .brand {
+      font-weight: 800;
+      font-size: 17px;
+      color: var(--sage);
       display: flex;
       align-items: center;
       gap: 10px;
-      font-weight: 600;
-      font-size: 16px;
-      letter-spacing: 0.2px;
     }
-
-    .brand-mark {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      background: var(--ink);
-      color: #faf9f5;
-      display: grid;
-      place-items: center;
-      font-family: var(--serif);
-      font-size: 15px;
-      font-weight: 700;
-    }
-
     .nav-links {
       display: flex;
-      align-items: center;
-      gap: 28px;
-      font-size: 14.5px;
-      color: var(--ink-secondary);
-    }
-
-    .nav-links a:hover {
-      color: var(--ink);
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 11px 22px;
-      border-radius: 999px;
-      font-size: 14.5px;
-      font-weight: 600;
-      transition: all 0.18s ease;
-      cursor: pointer;
-      border: 1px solid transparent;
-    }
-
-    .btn-dark {
-      background: var(--ink);
-      color: #faf9f5;
-    }
-
-    .btn-dark:hover {
-      background: #2f2e2c;
-      transform: translateY(-1px);
-    }
-
-    .btn-accent {
-      background: var(--accent);
-      color: #ffffff;
-    }
-
-    .btn-accent:hover {
-      background: var(--accent-dark);
-      transform: translateY(-1px);
-    }
-
-    .btn-outline {
-      background: transparent;
-      border-color: var(--border-strong);
-      color: var(--ink);
-    }
-
-    .btn-outline:hover {
-      background: var(--bg-warm);
-    }
-
-    .btn-sm {
-      padding: 8px 16px;
-      font-size: 13.5px;
-    }
-
-    /* Hero 区 */
-    .hero {
-      padding: 84px 0 72px;
-    }
-
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1.08fr 0.92fr;
-      gap: 52px;
+      gap: 10px;
+      flex-wrap: wrap;
       align-items: center;
     }
-
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent-dark);
+    .pill-link {
+      text-decoration: none;
       font-size: 13px;
       font-weight: 600;
-      margin-bottom: 22px;
-    }
-
-    .pill-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent);
-    }
-
-    .hero h1 {
-      margin: 0;
-      font-family: var(--serif);
-      font-size: clamp(34px, 4.4vw, 52px);
-      font-weight: 700;
-      line-height: 1.2;
-      letter-spacing: -0.02em;
-      color: var(--ink);
-    }
-
-    .hero h1 em {
-      font-style: normal;
-      color: var(--accent);
-    }
-
-    .hero-lead {
-      margin: 22px 0 32px;
-      font-size: 17.5px;
+      padding: 6px 12px;
+      border-radius: 999px;
       color: var(--ink-secondary);
-      max-width: 520px;
-      line-height: 1.75;
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    /* Hero 右侧概念演示卡片 */
-    .showcase-card {
-      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-soft);
-      padding: 22px;
+      background: var(--surface);
+    }
+    .pill-link.primary {
+      background: var(--sage);
+      color: #fff;
+      border-color: var(--sage);
+    }
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 24px;
     }
-
-    .showcase-top {
+    .hero {
+      background: linear-gradient(135deg, #0d3b32 0%, #14594b 100%);
+      color: #fff;
+      border-radius: 24px;
+      padding: 36px 36px 32px;
+      box-shadow: var(--shadow);
+    }
+    .hero-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      margin-bottom: 14px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(26px, 3.6vw, 40px);
+      line-height: 1.2;
+    }
+    .hero p {
+      margin: 0;
+      max-width: 780px;
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 16px;
+    }
+    .hero-stats {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+    }
+    .stat-box {
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .stat-box strong {
+      display: block;
+      font-size: 20px;
+      line-height: 1.25;
+    }
+    .stat-box span {
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.82);
+    }
+    .act-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      box-shadow: var(--shadow);
+    }
+    .act-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 12.5px;
-      color: var(--ink-muted);
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
     }
-
-    .showcase-badge {
-      padding: 3px 10px;
+    .time-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 4px 12px;
       border-radius: 999px;
       background: var(--sage-soft);
       color: var(--sage);
-      font-weight: 600;
-      font-size: 12px;
     }
-
-    .showcase-stage {
+    .time-badge.warn {
+      background: var(--accent-soft);
+      color: #b45334;
+    }
+    .act-card h2 {
+      margin: 0;
+      font-size: 22px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .mini-card {
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 16px;
     }
-
-    .showcase-stage svg {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
-
-    .showcase-callout {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      padding: 13px 15px;
-      border-radius: 12px;
-      background: var(--accent-soft);
-      font-size: 13.5px;
-      color: var(--ink);
-    }
-
-    .showcase-callout strong {
-      color: var(--accent-dark);
-      display: block;
-      margin-bottom: 2px;
-    }
-
-    /* 通用区块 */
-    section.block {
-      padding: 76px 0;
-      border-top: 1px solid var(--border);
-    }
-
-    .section-head {
-      max-width: 660px;
-      margin-bottom: 44px;
-    }
-
-    .eyebrow {
-      font-size: 12.5px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 10px;
-    }
-
-    .section-head h2 {
-      margin: 0;
-      font-family: var(--serif);
-      font-size: clamp(26px, 3vw, 36px);
-      font-weight: 700;
-      line-height: 1.28;
-      letter-spacing: -0.01em;
-    }
-
-    .section-head p {
-      margin: 12px 0 0;
-      font-size: 16px;
-      color: var(--ink-secondary);
-    }
-
-    /* 三大核心作用 */
-    .cards-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 22px;
-    }
-
-    .feature-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 28px 26px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .feature-card:hover {
-      transform: translateY(-3px);
-      box-shadow: var(--shadow-soft);
-    }
-
-    .feature-num {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: var(--bg-warm);
-      color: var(--accent-dark);
-      font-family: var(--serif);
-      font-weight: 700;
-      font-size: 16px;
-      display: grid;
-      place-items: center;
-    }
-
-    .feature-card h3 {
-      margin: 0;
-      font-size: 19px;
-      font-weight: 700;
-    }
-
-    .feature-card p {
-      margin: 0;
-      font-size: 14.5px;
-      color: var(--ink-secondary);
-      line-height: 1.7;
-    }
-
-    .feature-tag {
-      margin-top: auto;
-      padding-top: 10px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--sage);
-    }
-
-    /* 受众好处（暖色底块） */
-    .audience-band {
-      background: var(--bg-warm);
-    }
-
-    .benefit-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 28px 26px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .role-badge {
-      align-self: flex-start;
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 700;
-      background: var(--sage-soft);
-      color: var(--sage);
-    }
-
-    .role-badge.warm {
-      background: var(--accent-soft);
-      color: var(--accent-dark);
-    }
-
-    .role-badge.ink {
-      background: #eceae3;
-      color: var(--ink);
-    }
-
-    .benefit-card h3 {
-      margin: 0;
-      font-family: var(--serif);
-      font-size: 21px;
-      line-height: 1.35;
-    }
-
-    .benefit-list {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      font-size: 14.5px;
-      color: var(--ink-secondary);
-    }
-
-    .benefit-list li {
-      position: relative;
-      padding-left: 20px;
-    }
-
-    .benefit-list li::before {
-      content: "✓";
-      position: absolute;
-      left: 0;
-      top: 0;
-      color: var(--accent);
-      font-weight: 700;
-    }
-
-    /* 8 大力学专题覆盖 */
-    .topics-wrap {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-    }
-
-    .topic-pill {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .topic-pill strong {
+    .mini-card h3 {
+      margin: 0 0 6px;
       font-size: 15.5px;
-      color: var(--ink);
+      color: var(--sage);
     }
-
-    .topic-pill span {
-      font-size: 13px;
-      color: var(--ink-muted);
-    }
-
-    /* 为什么容易落地（3 组数字指标） */
-    .metrics-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 22px;
-      margin-top: 36px;
-    }
-
-    .metric-box {
-      padding: 26px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border);
-      background: var(--surface);
-    }
-
-    .metric-val {
-      font-family: var(--serif);
-      font-size: 34px;
-      font-weight: 700;
-      color: var(--accent);
-      line-height: 1.15;
-      margin-bottom: 8px;
-    }
-
-    .metric-box strong {
-      display: block;
-      font-size: 16px;
-      margin-bottom: 6px;
-    }
-
-    .metric-box p {
+    .mini-card p {
       margin: 0;
       font-size: 14px;
       color: var(--ink-secondary);
     }
-
-    /* 底部路演收束 CTA */
-    .cta-section {
-      padding: 80px 0 96px;
+    .bug-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
     }
-
-    .cta-box {
-      background: var(--ink);
-      color: #faf9f5;
-      border-radius: var(--radius-lg);
-      padding: 56px 48px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 32px;
-    }
-
-    .cta-box h2 {
-      margin: 0;
-      font-family: var(--serif);
-      font-size: clamp(24px, 3vw, 34px);
-      font-weight: 700;
-      line-height: 1.3;
-    }
-
-    .cta-box p {
-      margin: 12px 0 0;
-      color: rgba(250, 249, 245, 0.75);
-      font-size: 15.5px;
-      max-width: 520px;
-    }
-
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 28px 0;
+    .bug-row strong {
+      display: block;
       font-size: 13.5px;
+      margin-bottom: 4px;
+    }
+    .bug-before strong { color: #b91c1c; }
+    .bug-after strong { color: var(--sage); }
+    .bug-row p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+    .footer-cta {
+      text-align: center;
+      padding: 20px;
       color: var(--ink-muted);
+      font-size: 13.5px;
     }
-
-    .footer-inner {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-    }
-
-    @media (max-width: 960px) {
-      .hero-grid, .cards-3, .metrics-grid {
-        grid-template-columns: 1fr;
-      }
-      .topics-wrap {
-        grid-template-columns: repeat(2, 1fr);
-      }
-      .cta-box {
-        flex-direction: column;
-        align-items: flex-start;
-        padding: 36px 28px;
-      }
-      .nav-links {
-        display: none;
-      }
+    @media (max-width: 720px) {
+      .bug-row { grid-template-columns: 1fr; }
+      .hero { padding: 24px 20px; }
     }
   </style>
 </head>
 <body>
-  <!-- 顶部导航 -->
   <header class="nav">
-    <div class="container nav-inner">
-      <div class="brand">
-        <span class="brand-mark">知</span>
-        <span>知行 · 高中物理实验室</span>
-      </div>
+    <div class="nav-inner">
+      <div class="brand">知行 · 高中物理实验室｜90 秒黑客松路演</div>
       <nav class="nav-links">
-        <a href="#what">能做什么</a>
-        <a href="#benefits">谁最受益</a>
-        <a href="#topics">覆盖专题</a>
-        <a href="#why">落地优势</a>
+        <a class="pill-link" href="#act1">0-15s 痛点</a>
+        <a class="pill-link" href="#act2">15-50s 演示</a>
+        <a class="pill-link" href="#act3">50-70s 踩坑迭代</a>
+        <a class="pill-link" href="#act4">70-90s 离线与 MCP</a>
+        <a class="pill-link primary" href="./index.html">打开实验台 →</a>
       </nav>
-      <a class="btn btn-dark btn-sm" href="./index.html">打开实验室 →</a>
     </div>
   </header>
 
-  <!-- Hero 封面 -->
-  <section class="hero">
-    <div class="container hero-grid">
-      <div>
-        <div class="pill">
-          <span class="pill-dot"></span>
-          AI 交互式高中力学教学与自习工具
+  <main class="wrap">
+    <section class="hero">
+      <div class="hero-tag">高中生黑客松 · 90 秒路演大屏</div>
+      <h1>把任意高中力学题，秒变零幻觉的可操作实验</h1>
+      <p>AI 语义读题 + 100% 手写确定性物理求解器 + n8n / MCP 双驱动：拖动滑块玩懂临界过程，红绿双图秒查受力错因。</p>
+      <div class="hero-stats">
+        <div class="stat-box"><strong>15 大模型</strong><span>覆盖高考力学高频压轴题</span></div>
+        <div class="stat-box"><strong>100% 手写引擎</strong><span>解析解 + 数值积分，零算术幻觉</span></div>
+        <div class="stat-box"><strong>6 套高考真题</strong><span>2024 新课标/鲁湘鄂苏浙实测迭代</span></div>
+        <div class="stat-box"><strong>零依赖 + MCP</strong><span>U 盘离线可跑 · Agent 一键驱动</span></div>
+      </div>
+    </section>
+
+    <section class="act-card" id="act1">
+      <div class="act-head">
+        <h2>第一幕：真实学科痛点</h2>
+        <span class="time-badge">00 – 15 秒｜背景引入</span>
+      </div>
+      <div class="grid-2">
+        <div class="mini-card">
+          <h3>学生学力学：全靠脑补，看不见临界突变</h3>
+          <p>板块打滑离板、传送带共速反拐、枯井定滑轮……静态纸面解析很难直观理解改变 μ、θ、F 后受力如何瞬间切换。</p>
         </div>
-        <h1>把抽象的物理题，<br />变成<em>看得见、调得动</em>的实验</h1>
-        <p class="hero-lead">
-          不用死记公式，也不用靠脑补画受力图。拍一道题，AI 自动搭出动画与分步引导；写下解法，AI 用红绿对比图一眼指出错在哪；没有题，也能自由调参做课堂演示。
-        </p>
-        <div class="hero-actions">
-          <a class="btn btn-accent" href="./index.html">立即体验交互实验室</a>
-          <a class="btn btn-outline" href="#what">了解三大核心作用</a>
+        <div class="mini-card">
+          <h3>直接问通用 AI：容易画错受力图、算错数</h3>
+          <p>大模型擅长读题，但不擅长精确物理仿真。我们的解法是<strong>语义与计算解耦</strong>：AI 负责读题建模，手写物理内核负责精确求解与画图。</p>
         </div>
       </div>
+    </section>
 
-      <!-- 极简路演视觉卡片 -->
-      <div class="showcase-card" aria-label="实验室核心界面示意">
-        <div class="showcase-top">
-          <span>斜面上的滑块 · 实时联动演示</span>
-          <span class="showcase-badge">AI 已接入 n8n</span>
+    <section class="act-card" id="act2">
+      <div class="act-head">
+        <h2>第二幕：核心功能现场演示</h2>
+        <span class="time-badge">15 – 50 秒｜实操演示（35 秒）</span>
+      </div>
+      <div class="grid-3">
+        <div class="mini-card">
+          <h3>① 以题搭实验（参数强制同步）</h3>
+          <p>输入“枯井拉重物”题 → 自动匹配「水平+悬挂滑轮」，强制同步 m=40、M=80、μ=0.25、θ=53° 至滑块、受力图与 v-t 曲线。</p>
         </div>
-        <div class="showcase-stage">
-          <svg viewBox="0 0 420 205" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <!-- 左侧斜面示意 -->
-            <line x1="16" y1="176" x2="218" y2="176" stroke="#D1CCC2" stroke-width="2" />
-            <polygon points="34,176 34,64 204,176" fill="#E9F2EE" stroke="#2F5D50" stroke-width="2.2" />
-            <g transform="translate(86,98) rotate(33)">
-              <rect x="-18" y="-12" width="36" height="24" rx="5" fill="#2F5D50" />
-              <text x="0" y="4" fill="#FFFFFF" font-size="11" font-weight="700" text-anchor="middle">2kg</text>
-            </g>
-            <text x="150" y="168" fill="#2F5D50" font-size="11" font-weight="600">θ = 30°</text>
-            <text x="34" y="28" fill="#5C5952" font-size="11.5" font-weight="600">运动示意 · 实时调参</text>
-
-            <!-- 分隔线 -->
-            <line x1="234" y1="18" x2="234" y2="188" stroke="rgba(25,25,24,0.1)" stroke-dasharray="4 4" />
-
-            <!-- 右侧受力分析与 AI 纠错示意 -->
-            <text x="252" y="28" fill="#5C5952" font-size="11.5" font-weight="600">受力图 · 对错一目了然</text>
-            <circle cx="326" cy="112" r="5" fill="#191918" />
-            <!-- G -->
-            <line x1="326" y1="112" x2="326" y2="172" stroke="#D97757" stroke-width="2.6" stroke-linecap="round" />
-            <polygon points="326,178 321,168 331,168" fill="#D97757" />
-            <text x="334" y="170" fill="#C05F3E" font-size="11.5" font-weight="700">G ✓</text>
-            <!-- N -->
-            <line x1="326" y1="112" x2="358" y2="62" stroke="#2F5D50" stroke-width="2.6" stroke-linecap="round" />
-            <polygon points="362,56 352,62 360,68" fill="#2F5D50" />
-            <text x="366" y="64" fill="#2F5D50" font-size="11.5" font-weight="700">N ✓</text>
-            <!-- f -->
-            <line x1="326" y1="112" x2="278" y2="82" stroke="#D97757" stroke-width="2.4" stroke-dasharray="5 4" stroke-linecap="round" />
-            <polygon points="272,78 283,79 278,87" fill="#D97757" />
-            <text x="248" y="76" fill="#C05F3E" font-size="11.5" font-weight="700">f 遗漏!</text>
-          </svg>
+        <div class="mini-card">
+          <h3>② 板块离板下落 + 图层开关</h3>
+          <p>拉木板打滑后，滑块真实<strong>离板自由落体并落地滑行</strong>；右上角一键切换「仅看题目原图 / 显示受力分析图」。</p>
         </div>
-        <div class="showcase-callout">
-          <div>
-            <strong>AI 图解诊断提示</strong>
-            你在列式时把支持力写成了 N = mg，忽略了倾角 cosθ；右侧实验图已标出偏差对下滑加速度的影响。
-          </div>
+        <div class="mini-card">
+          <h3>③ 解法图解诊断（红绿双对比）</h3>
+          <p>输入学生错解（如漏画摩擦力或写成 N=mg），直接渲染受力核对图 + 正确/学生 v-t 曲线对比，一眼定位错因。</p>
         </div>
       </div>
+    </section>
+
+    <section class="act-card" id="act3">
+      <div class="act-head">
+        <h2>第三幕：真实踩坑复盘与下一步迭代</h2>
+        <span class="time-badge warn">50 – 70 秒｜问题与改进（20 秒）</span>
+      </div>
+      <div class="bug-row">
+        <div class="bug-before">
+          <strong>× 早期暴露的问题</strong>
+          <p>1) 只有阿特伍德机，枯井题被错配且画布停留在默认 m1=3, m2=2；<br/>2) 板块模型木板抽走后，滑块曾“悬浮在空中”；<br/>3) 测 2024 高考真题时出现 LaTeX 破坏 JSON、g=10m/s² 被误抓为初速度。</p>
+        </div>
+        <div class="bug-after">
+          <strong>✓ 已完成的闭环修复 & 下一步</strong>
+          <p>1) 拆分「水平+悬挂滑轮」+ 严格 JSON Schema 强制覆盖滑块；<br/>2) 手写板块三阶段状态机（在板 → 自由落体 → 落地滑行）；<br/>3) <strong>下一步计划</strong>：扩展至高中电磁场（带电粒子在磁场/复合场偏转）。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="act-card" id="act4">
+      <div class="act-head">
+        <h2>第四幕：开箱即用与 MCP 开放生态</h2>
+        <span class="time-badge">70 – 90 秒｜亮点收尾（20 秒）</span>
+      </div>
+      <div class="grid-2">
+        <div class="mini-card">
+          <h3>零依赖、断网/U 盘直接打开也能跑</h3>
+          <p>纯原生 HTML/CSS/JS + Canvas 2D，无需安装 Node/Python，带 U 盘双击 <code>index.html</code> 即可在现场大屏流畅体验全部 15 个模型。</p>
+        </div>
+        <div class="mini-card">
+          <h3>n8n + 标准 MCP 双通道驱动</h3>
+          <p>保留 n8n 供师生一键使用；新增标准 MCP（<code>/mcp</code> + Stdio），任何支持 MCP 的 AI Agent 都可实时读状态、验算物理量并驱动画布。</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer-cta">
+      完整 90 秒逐字稿与现场备用方案见 <code>PITCH_90S.md</code> · 点击右上角「打开实验台」进入交互演示
     </div>
-  </section>
-
-  <!-- 一、核心作用 -->
-  <section class="block" id="what">
-    <div class="container">
-      <div class="section-head">
-        <div class="eyebrow">Core Capabilities</div>
-        <h2>三件事，解决高中力学最难的三个瞬间</h2>
-        <p>把「读不懂题」「改不对错」「不好演示」整合成一个极简工作台。</p>
-      </div>
-
-      <div class="cards-3">
-        <article class="feature-card">
-          <div class="feature-num">01</div>
-          <h3>以题搭实验 · 启发式引导</h3>
-          <p>输入或拍照上传一道力学题，AI 自动识别题干文字、匹配对应物理模型并搭出动画实验图。同时给出分步思考提示，点击才揭晓每步计算结果，帮学生真正想明白，而不是直接抄答案。</p>
-          <div class="feature-tag">拍题识图 → 自动建模 → 分步推导</div>
-        </article>
-
-        <article class="feature-card">
-          <div class="feature-num">02</div>
-          <h3>解法图解诊断 · 红绿对比查错</h3>
-          <p>写下解题思路或拍下手写受力图，AI 不只给文字评语，还会画出<strong>受力核对图</strong>与<strong>双速度曲线</strong>——直观展示「你的算式跑出来的运动」和「真实物理规律」差在哪里。</p>
-          <div class="feature-tag">定位错因 → 图形演示 → 启发订正</div>
-        </article>
-
-        <article class="feature-card">
-          <div class="feature-num">03</div>
-          <h3>无题自由搭图 · 课堂随时演示</h3>
-          <p>没有具体题目也能用。点选任意高中力学研究专题，基础实验图和受力分析图立刻生成，拖动滑块就能实时改倾角、质量、摩擦系数，还能一键导出高清 PNG 放进课件。</p>
-          <div class="feature-tag">点选即出图 → 实时调参 → 一键导出 PNG</div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- 二、受众好处 -->
-  <section class="block audience-band" id="benefits">
-    <div class="container">
-      <div class="section-head">
-        <div class="eyebrow">Who Benefits</div>
-        <h2>学生、老师、学校，各自能得到什么？</h2>
-        <p>不是炫技的玩具，而是每天上课、备课、自习都能直接省时间提效果的工具。</p>
-      </div>
-
-      <div class="cards-3">
-        <article class="benefit-card">
-          <span class="role-badge warm">给学生</span>
-          <h3>从「听不懂、靠死背」到「一眼看懂规律」</h3>
-          <ul class="benefit-list">
-            <li>亲手拖动参数，30 秒看懂静摩擦临界点、支持力变化等高频难点</li>
-            <li>分步思考引导避免一看答案就会、自己一做就错</li>
-            <li>手写解法拍照就能查错，图形直观标出漏画或算错的力</li>
-          </ul>
-        </article>
-
-        <article class="benefit-card">
-          <span class="role-badge">给老师</span>
-          <h3>3 秒做出专业演示图，讲清最难讲的动态过程</h3>
-          <ul class="benefit-list">
-            <li>备课不再花半小时画受力分析图，调好参数一键导出高清 PNG 进 PPT</li>
-            <li>课堂上现场拖动滑块，动态演示“刚好滑动”“刚好脱离”等临界变化</li>
-            <li>把课后重复答疑交给 AI 诊断，把精力留给更有针对性的讲评</li>
-          </ul>
-        </article>
-
-        <article class="benefit-card">
-          <span class="role-badge ink">给学校与教研团队</span>
-          <h3>低成本、私有可控、开箱即可落地</h3>
-          <ul class="benefit-list">
-            <li>基础仿真与 8 大专题可纯本地离线运行，稳定零算力费用</li>
-            <li>AI 能力通过 n8n 工作流接入校内自部署大模型，数据安全可控</li>
-            <li>支持「课堂码」权限管控，老师按需开启，防止额度被滥用</li>
-          </ul>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- 三、8 大力学专题 -->
-  <section class="block" id="topics">
-    <div class="container">
-      <div class="section-head">
-        <div class="eyebrow">Curriculum Coverage</div>
-        <h2>覆盖高中力学 8 大核心研究专题</h2>
-        <p>点选任意专题即刻生成基础交互图示，只需调整具体参数即可演示或出题。</p>
-      </div>
-
-      <div class="topics-wrap">
-        <div class="topic-pill"><strong>斜面滑块</strong><span>受力正交分解 · 静/动摩擦临界</span></div>
-        <div class="topic-pill"><strong>水平斜拉</strong><span>拉力分解 · 支持力变化 · 牛顿第二定律</span></div>
-        <div class="topic-pill"><strong>滑轮连接体</strong><span>阿特伍德机 · 整体法与隔离法 · 绳张力</span></div>
-        <div class="topic-pill"><strong>平抛运动</strong><span>曲线运动合成与分解 · 射程与落地时间</span></div>
-        <div class="topic-pill"><strong>圆锥摆</strong><span>匀速圆周运动 · 向心力来源分析</span></div>
-        <div class="topic-pill"><strong>竖直抛体</strong><span>竖直上抛与自由落体 · 最高点与 v-t 图</span></div>
-        <div class="topic-pill"><strong>弹簧振子</strong><span>简谐运动 · 胡克定律与周期规律</span></div>
-        <div class="topic-pill"><strong>两球碰撞</strong><span>一维弹性/非弹性碰撞 · 动量与能量守恒</span></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 四、为什么好落地 -->
-  <section class="block" id="why">
-    <div class="container">
-      <div class="section-head">
-        <div class="eyebrow">Built for Real Classrooms</div>
-        <h2>轻量架构，真正能在普通教室里稳定跑起来</h2>
-        <p>前端纯网页免安装，后端用可视化工作流（n8n）灵活切换任意大模型。</p>
-      </div>
-
-      <div class="metrics-grid">
-        <div class="metric-box">
-          <div class="metric-val">0 安装</div>
-          <strong>打开浏览器就能用</strong>
-          <p>无需下载 App 或配置复杂环境，电脑、平板、教室一体机打开网页即可流畅运行。</p>
-        </div>
-        <div class="metric-box">
-          <div class="metric-val">离线 + AI</div>
-          <strong>断网也能做实验</strong>
-          <p>仿真动画、调参、公式、曲线全在本地跑；联网开启课堂码后无缝增强多模态 AI 辅导。</p>
-        </div>
-        <div class="metric-box">
-          <div class="metric-val">n8n 驱动</div>
-          <strong>模型随时可替换</strong>
-          <p>通过标准 n8n 工作流编排，可对接公司/学校自部署模型（如 Gemma、Qwen、DeepSeek），方便二次扩展。</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 底部 CTA -->
-  <section class="cta-section">
-    <div class="container">
-      <div class="cta-box">
-        <div>
-          <h2>现在就打开实验室，亲自拖一次参数试试看</h2>
-          <p>支持直接在线体验 8 大高中力学模型，或拍照上传一道物理题，感受 AI 自动搭图与图解诊断。</p>
-        </div>
-        <a class="btn btn-accent" href="./index.html">进入知行物理实验室 →</a>
-      </div>
-    </div>
-  </section>
-
-  <footer>
-    <div class="container footer-inner">
-      <span>知行 · 高中物理实验室 — 提出猜想 · 控制变量 · 用数据解释</span>
-      <span>Powered by Interactive Canvas &amp; n8n AI Workflow</span>
-    </div>
-  </footer>
+  </main>
 </body>
 </html>
