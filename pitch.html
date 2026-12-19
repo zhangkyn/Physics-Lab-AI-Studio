@@ -189,26 +189,29 @@
     .hero-brand {
       display: inline-flex;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 18px;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-card);
+    }
+
+    .hero-brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--blue);
+      flex-shrink: 0;
     }
 
     .hero-brand-name {
       font-family: var(--serif);
-      font-size: clamp(22px, 2.4vw, 30px);
+      font-size: clamp(19px, 2vw, 24px);
       font-weight: 700;
-      letter-spacing: -0.02em;
+      letter-spacing: 0.02em;
       color: var(--ink);
-    }
-
-    .hero-brand-pill {
-      font-size: 13px;
-      font-weight: 700;
-      padding: 4px 12px;
-      border-radius: 999px;
-      background: var(--blue-soft);
-      color: var(--blue);
-      border: 1px solid rgba(16, 120, 198, 0.22);
     }
 
     .hero-title {
@@ -707,8 +710,8 @@
   <section class="slide" id="s1" data-slide="1">
     <div class="container">
       <div class="hero-brand">
-        <span class="hero-brand-name">Physics Lab</span>
-        <span class="hero-brand-pill">AI Studio</span>
+        <span class="hero-brand-dot" aria-hidden="true"></span>
+        <span class="hero-brand-name">知行课堂-高中力学实验室</span>
       </div>
       <div class="eyebrow">01 · 我们想解决的真实学习痛点</div>
       <h1 class="hero-title">把一道抽象的高中力学题，<br />变成可以<em>亲手拖动</em>的物理实验台</h1>
