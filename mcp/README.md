@@ -1,4 +1,4 @@
-# 知行 · 高中物理实验室 — MCP（Model Context Protocol）接入指南
+# Physics Lab AI Studio — MCP（Model Context Protocol）接入指南
 
 本项目现已同时支持 **n8n 工作流驱动**（保留不变）与 **标准 MCP 协议驱动**：只要你的 Agent / Harness（如 Claude Desktop、Cursor、Windsurf、Antigravity、Codex、Gemini CLI 等）支持配置 MCP，即可直接读取实验台状态、用内置确定性物理引擎核验受力与加速度，并实时驱动浏览器画布建模、调参与图解诊断。
 
@@ -28,7 +28,7 @@
 ```json
 {
   "mcpServers": {
-    "zhixing-physics-lab": {
+    "physics-lab-ai-studio": {
       "url": "http://127.0.0.1:8765/mcp"
     }
   }
@@ -41,7 +41,7 @@
   ```json
   {
     "mcpServers": {
-      "zhixing-physics-lab": {
+      "physics-lab-ai-studio": {
         "command": "powershell.exe",
         "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "你的项目绝对路径/mcp/mcp_server.ps1"]
       }
@@ -52,7 +52,7 @@
   ```json
   {
     "mcpServers": {
-      "zhixing-physics-lab": {
+      "physics-lab-ai-studio": {
         "command": "python",
         "args": ["你的项目绝对路径/mcp/mcp_server.py"]
       }

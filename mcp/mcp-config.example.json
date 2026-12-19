@@ -1,10 +1,10 @@
 {
   "mcpServers": {
-    "zhixing-physics-lab-http": {
+    "physics-lab-ai-studio-http": {
       "url": "http://127.0.0.1:8765/mcp",
       "transport": "streamable-http"
     },
-    "zhixing-physics-lab-stdio-windows": {
+    "physics-lab-ai-studio-stdio-windows": {
       "command": "powershell.exe",
       "args": [
         "-NoProfile",
@@ -17,7 +17,7 @@
         "PHYSICS_LAB_MCP_URL": "http://127.0.0.1:8765/mcp"
       }
     },
-    "zhixing-physics-lab-stdio-python": {
+    "physics-lab-ai-studio-stdio-python": {
       "command": "python",
       "args": [
         "./mcp/mcp_server.py"

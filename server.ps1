@@ -465,13 +465,13 @@ public static class PhysicsMcpServer {
             caps["tools"] = new Dictionary<string, object>(StringComparer.Ordinal);
             caps["resources"] = new Dictionary<string, object>(StringComparer.Ordinal);
             var info = new Dictionary<string, object>(StringComparer.Ordinal);
-            info["name"] = "zhixing-physics-lab";
-            info["version"] = "2.0.0";
+            info["name"] = "physics-lab-ai-studio";
+            info["version"] = "2.1.0";
             var res = new Dictionary<string, object>(StringComparer.Ordinal);
             res["protocolVersion"] = clientProto;
             res["capabilities"] = caps;
             res["serverInfo"] = info;
-            res["instructions"] = "知行高中物理实验室 MCP Server：可读取当前实验台状态、用确定性引擎验算物理量，并直接驱动页面建模、同步参数、控制动画与推送图解诊断。";
+            res["instructions"] = "Physics Lab AI Studio MCP Server：可读取当前实验台状态、用确定性引擎验算物理量，并直接驱动页面建模、同步参数、控制动画与推送图解诊断。";
             return MakeRpcResult(id, res);
         }
 

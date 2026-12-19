@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>知行 · 高中物理实验室 | AI 交互式力学仿真与图解诊断</title>
-  <link rel="stylesheet" href="./styles.css" />
+  <title>Physics Lab AI Studio | AI 交互式力学仿真与图解诊断</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'><path d='M7 7h22' stroke='%23475569' stroke-width='2.6' stroke-linecap='round'/><path d='M18 7l6 14' stroke='%23475569' stroke-width='2' stroke-linecap='round'/><circle cx='24.5' cy='23' r='4.6' fill='%23f59e0b' stroke='%23d97706' stroke-width='1.2'/></svg>" />
+  <link rel="stylesheet" href="./styles.css?v=2" />
 </head>
 <body>
   <!-- 顶部导航 -->
@@ -12,15 +13,21 @@
     <div class="topbar-inner">
       <div class="brand">
         <div class="brand-logo" aria-hidden="true">
-          <svg viewBox="0 0 32 32" fill="none">
-            <ellipse cx="16" cy="16" rx="13" ry="5.5" transform="rotate(35 16 16)" stroke="currentColor" stroke-width="1.8"/>
-            <ellipse cx="16" cy="16" rx="13" ry="5.5" transform="rotate(-35 16 16)" stroke="currentColor" stroke-width="1.8"/>
-            <circle cx="16" cy="16" r="2.8" fill="currentColor"/>
+          <svg viewBox="0 0 36 36" fill="none">
+            <g stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 7h22" stroke="#475569" stroke-width="2.6"/>
+              <path d="M18 7l6 14" stroke="#475569" stroke-width="2"/>
+              <path d="M11 24a13 13 0 0 0 15 6" stroke="#93a3b8" stroke-width="1.6" stroke-dasharray="1.6 3"/>
+            </g>
+            <circle cx="24.5" cy="23" r="4.6" fill="#f59e0b" stroke="#d97706" stroke-width="1.2"/>
           </svg>
         </div>
         <div>
-          <div class="brand-title">知行 · 高中物理实验室</div>
-          <div class="brand-sub">以题搭图 · 引导推导 · 解法图解诊断 · 自由搭实验</div>
+          <div class="brand-title-row">
+            <span class="brand-title">Physics Lab</span>
+            <span class="brand-badge">AI Studio</span>
+          </div>
+          <div class="brand-sub">以题搭图 · 引导推导 · 解法图解诊断 · MCP / n8n 双驱动</div>
         </div>
       </div>
 
@@ -62,59 +69,75 @@
         <button class="btn-ghost btn-sm" id="nextSampleBtn" type="button">换新题</button>
       </div>
 
-      <!-- 14大高中力学核心专题一键搭图 -->
-      <div class="topic-grid" role="tablist" aria-label="高中力学核心专题">
-        <button class="topic-card active" data-model="incline" type="button">
-          <strong>斜面滑块</strong><span>受力分解·摩擦</span>
+      <!-- 15大高中力学核心专题可折叠抽屉（01 以题搭实验默认折叠，03 自由模式默认展开） -->
+      <div class="topic-drawer" id="topicDrawer">
+        <button class="topic-drawer-trigger" id="topicDrawerToggle" type="button" aria-expanded="false" aria-controls="topicDrawerBody">
+          <span class="topic-drawer-left">
+            <span class="topic-drawer-label">预设模型</span>
+            <span class="topic-active-pill" id="activeTopicPill">斜面滑块</span>
+          </span>
+          <span class="topic-drawer-right">
+            <span id="topicDrawerToggleText">展开 15 专题</span>
+            <svg class="topic-drawer-chevron" viewBox="0 0 20 20" fill="none">
+              <path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
         </button>
-        <button class="topic-card" data-model="pull" type="button">
-          <strong>水平斜拉</strong><span>拉力分解·牛二</span>
-        </button>
-        <button class="topic-card" data-model="pulley" type="button">
-          <strong>竖直滑轮</strong><span>阿特伍德机</span>
-        </button>
-        <button class="topic-card topic-card-new" data-model="pulley_table" type="button">
-          <div class="topic-wide-head"><strong>水平+悬挂滑轮</strong><span class="topic-tag">重点</span></div>
-          <span>枯井/桌面·拉重物</span>
-        </button>
-        <button class="topic-card topic-card-new" data-model="conveyor" type="button">
-          <div class="topic-wide-head"><strong>传送带模型</strong><span class="topic-tag">高频</span></div>
-          <span>水平/倾斜·共速判别</span>
-        </button>
-        <button class="topic-card topic-card-new" data-model="plank" type="button">
-          <div class="topic-wide-head"><strong>板块模型</strong><span class="topic-tag">高频</span></div>
-          <span>滑块木板·双摩擦力</span>
-        </button>
-        <button class="topic-card topic-card-new" data-model="vertical_circle" type="button">
-          <div class="topic-wide-head"><strong>竖直面圆周</strong><span class="topic-tag">高频</span></div>
-          <span>绳轨/杆管·临界速度</span>
-        </button>
-        <button class="topic-card topic-card-new" data-model="orbit" type="button">
-          <div class="topic-wide-head"><strong>卫星变轨</strong><span class="topic-tag">天体</span></div>
-          <span>轨道1·2·3·点火变轨</span>
-        </button>
-        <button class="topic-card topic-card-new" data-model="equilibrium" type="button">
-          <div class="topic-wide-head"><strong>共点力平衡</strong><span class="topic-tag">高频</span></div>
-          <span>双绳吊运·三力动态平衡</span>
-        </button>
-        <button class="topic-card" data-model="projectile" type="button">
-          <strong>平抛运动</strong><span>曲线运动分解</span>
-        </button>
-        <button class="topic-card" data-model="circular" type="button">
-          <strong>圆锥摆</strong><span>水平圆周·向心力</span>
-        </button>
-        <button class="topic-card" data-model="vertical" type="button">
-          <strong>竖直抛体</strong><span>上抛·自由落体</span>
-        </button>
-        <button class="topic-card" data-model="spring" type="button">
-          <strong>弹簧振子</strong><span>简谐·胡克定律</span>
-        </button>
-        <button class="topic-card" data-model="collision" type="button">
-          <strong>两球碰撞</strong><span>动量·能量守恒</span>
-        </button>
-        <button class="topic-card topic-card-wide" data-model="composite" type="button">
-          <strong>斜面组合</strong><span>斜面定滑轮连接体 · 斜面弹簧滑块</span>
-        </button>
+        <div class="topic-drawer-body" id="topicDrawerBody">
+          <div class="topic-grid" role="tablist" aria-label="高中力学核心专题">
+            <button class="topic-card active" data-model="incline" type="button">
+              <strong>斜面滑块</strong><span>受力分解·摩擦</span>
+            </button>
+            <button class="topic-card" data-model="pull" type="button">
+              <strong>水平斜拉</strong><span>拉力分解·牛二</span>
+            </button>
+            <button class="topic-card" data-model="pulley" type="button">
+              <strong>竖直滑轮</strong><span>阿特伍德机</span>
+            </button>
+            <button class="topic-card topic-card-new" data-model="pulley_table" type="button">
+              <div class="topic-wide-head"><strong>水平+悬挂滑轮</strong><span class="topic-tag">重点</span></div>
+              <span>枯井/桌面·拉重物</span>
+            </button>
+            <button class="topic-card topic-card-new" data-model="conveyor" type="button">
+              <div class="topic-wide-head"><strong>传送带模型</strong><span class="topic-tag">高频</span></div>
+              <span>水平/倾斜·共速判别</span>
+            </button>
+            <button class="topic-card topic-card-new" data-model="plank" type="button">
+              <div class="topic-wide-head"><strong>板块模型</strong><span class="topic-tag">高频</span></div>
+              <span>滑块木板·离板下落</span>
+            </button>
+            <button class="topic-card topic-card-new" data-model="vertical_circle" type="button">
+              <div class="topic-wide-head"><strong>竖直面圆周</strong><span class="topic-tag">高频</span></div>
+              <span>绳轨/杆管·临界速度</span>
+            </button>
+            <button class="topic-card topic-card-new" data-model="orbit" type="button">
+              <div class="topic-wide-head"><strong>卫星变轨</strong><span class="topic-tag">天体</span></div>
+              <span>轨道1·2·3·点火变轨</span>
+            </button>
+            <button class="topic-card topic-card-new" data-model="equilibrium" type="button">
+              <div class="topic-wide-head"><strong>共点力平衡</strong><span class="topic-tag">高频</span></div>
+              <span>双绳吊运·三力动态平衡</span>
+            </button>
+            <button class="topic-card" data-model="projectile" type="button">
+              <strong>平抛运动</strong><span>曲线运动分解</span>
+            </button>
+            <button class="topic-card" data-model="circular" type="button">
+              <strong>圆锥摆</strong><span>水平圆周·向心力</span>
+            </button>
+            <button class="topic-card" data-model="vertical" type="button">
+              <strong>竖直抛体</strong><span>上抛·自由落体</span>
+            </button>
+            <button class="topic-card" data-model="spring" type="button">
+              <strong>弹簧振子</strong><span>简谐·胡克定律</span>
+            </button>
+            <button class="topic-card" data-model="collision" type="button">
+              <strong>两球碰撞</strong><span>动量·能量守恒</span>
+            </button>
+            <button class="topic-card topic-card-wide" data-model="composite" type="button">
+              <strong>斜面组合</strong><span>斜面定滑轮连接体 · 斜面弹簧滑块</span>
+            </button>
+          </div>
+        </div>
       </div>
 
       <!-- 自由搭实验模式提示卡片（仅自由模式显示） -->
@@ -441,6 +464,6 @@
   <script src="./models.js?v=12"></script>
   <script src="./advanced-models.js?v=6"></script>
   <script src="./composite-engine.js?v=3"></script>
-  <script src="./app.js?v=16"></script>
+  <script src="./app.js?v=17"></script>
 </body>
 </html>

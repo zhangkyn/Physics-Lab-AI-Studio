@@ -3,23 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>知行 · 高中物理实验室 — 90 秒黑客松路演</title>
+  <title>Physics Lab AI Studio — 90 秒黑客松路演</title>
   <style>
     :root {
-      --bg: #faf9f5;
-      --bg-warm: #f2efe7;
-      --surface: #ffffff;
-      --ink: #191918;
-      --ink-secondary: #52504a;
-      --ink-muted: #8a867e;
-      --accent: #d97757;
-      --accent-soft: #f8ebe5;
-      --sage: #0f6252;
-      --sage-soft: #e6f4f0;
-      --border: rgba(25, 25, 24, 0.1);
-      --radius: 18px;
-      --shadow: 0 12px 32px rgba(25, 25, 24, 0.06);
-      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+      --bg: hsl(40 30% 97%);
+      --bg-warm: hsl(40 20% 94.8%);
+      --surface: hsl(40 25% 99%);
+      --ink: hsl(215 25% 14%);
+      --ink-secondary: hsl(215 14% 38%);
+      --ink-muted: hsl(215 12% 52%);
+      --accent: hsl(35 88% 46%);
+      --accent-soft: hsl(38 92% 50% / 0.13);
+      --sage: hsl(205 85% 42%);
+      --sage-soft: hsl(205 85% 42% / 0.11);
+      --border: hsl(40 14% 84%);
+      --radius: 14px;
+      --shadow: 0 6px 22px hsl(215 25% 28% / 0.06);
+      --sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
     }
     * { box-sizing: border-box; }
     body {
@@ -84,9 +84,9 @@
       gap: 24px;
     }
     .hero {
-      background: linear-gradient(135deg, #0d3b32 0%, #14594b 100%);
+      background: linear-gradient(135deg, hsl(215 36% 14%) 0%, hsl(205 72% 28%) 100%);
       color: #fff;
-      border-radius: 24px;
+      border-radius: 18px;
       padding: 36px 36px 32px;
       box-shadow: var(--shadow);
     }
@@ -229,7 +229,7 @@
 <body>
   <header class="nav">
     <div class="nav-inner">
-      <div class="brand">知行 · 高中物理实验室｜90 秒黑客松路演</div>
+      <div class="brand">Physics Lab AI Studio｜90 秒黑客松路演</div>
       <nav class="nav-links">
         <a class="pill-link" href="#act1">0-15s 痛点</a>
         <a class="pill-link" href="#act2">15-50s 演示</a>
@@ -242,7 +242,7 @@
 
   <main class="wrap">
     <section class="hero">
-      <div class="hero-tag">高中生黑客松 · 90 秒路演大屏</div>
+      <div class="hero-tag">Physics Lab 姊妹产品线 · 90 秒路演大屏</div>
       <h1>把任意高中力学题，秒变零幻觉的可操作实验</h1>
       <p>AI 语义读题 + 100% 手写确定性物理求解器 + n8n / MCP 双驱动：拖动滑块玩懂临界过程，红绿双图秒查受力错因。</p>
       <div class="hero-stats">

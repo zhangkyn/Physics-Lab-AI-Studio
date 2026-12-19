@@ -1,6 +1,6 @@
-# 知行 · 高中物理实验室（15 大力学模型 · n8n & MCP 双驱动）
+# Physics Lab AI Studio（15 大力学模型 · n8n & MCP 双驱动）
 
-基于「提出猜想 → 控制变量 → 用数据解释」教学理念打造的高中物理交互式力学仿真实验台。**零前端打包依赖**（原生 HTML/CSS/JS + Canvas 2D）、**手写确定性物理求解器**，同时支持 **n8n 工作流** 与 **标准 MCP（Model Context Protocol）** 双 AI 驱动——任何可配 MCP 的 Agent / Harness（Claude Desktop、Cursor、Antigravity、Codex 等）均可直连并实时操控实验台。
+与 [`YshAndrew/Physics-Lab`](https://github.com/YshAndrew/Physics-Lab) 统一视觉体系的姊妹产品线：前者聚焦自由刚体沙盒，**Physics Lab AI Studio** 聚焦高中力学「以题搭图 → 引导推导 → 图解诊断」全流程闭环。**零前端打包依赖**（原生 HTML/CSS/JS + Canvas 2D）、**手写确定性物理求解器**，同时支持 **n8n 工作流** 与 **标准 MCP（Model Context Protocol）** 双 AI 驱动——任何可配 MCP 的 Agent / Harness（Claude Desktop、Cursor、Antigravity、Codex 等）均可直连并实时操控实验台。
 
 ## 核心能力
 
@@ -46,7 +46,7 @@ python3 server.py
 ```json
 {
   "mcpServers": {
-    "zhixing-physics-lab": {
+    "physics-lab-ai-studio": {
       "url": "http://127.0.0.1:8765/mcp"
     }
   }

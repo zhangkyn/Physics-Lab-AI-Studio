@@ -41,6 +41,10 @@
 
   const el = {
     modeBtns: document.querySelectorAll('.mode-btn'),
+    topicDrawer: document.getElementById('topicDrawer'),
+    topicDrawerToggle: document.getElementById('topicDrawerToggle'),
+    topicDrawerToggleText: document.getElementById('topicDrawerToggleText'),
+    activeTopicPill: document.getElementById('activeTopicPill'),
     topicCards: document.querySelectorAll('.topic-card'),
     leftEyebrow: document.getElementById('leftEyebrow'),
     leftTitle: document.getElementById('leftTitle'),
@@ -179,15 +183,28 @@
   function updateConnectionBadge() {
     const n8nOn = Boolean(state.config.webhookUrl && state.config.webhookUrl.trim());
     const mcpOn = Boolean(state.mcpOnline && state.config.mcpEnabled);
-    el.n8nStatusDot.classList.toggle('connected', n8nOn || mcpOn);
+    const anyOn = n8nOn || mcpOn;
+    el.n8nStatusDot.classList.toggle('connected', anyOn);
+    if (el.openSettingsBtn) el.openSettingsBtn.classList.toggle('is-online', anyOn);
     if (n8nOn && mcpOn) {
-      el.n8nStatusText.textContent = 'n8n + MCP 就绪';
+      el.n8nStatusText.textContent = 'MCP + n8n 已就绪';
     } else if (n8nOn) {
       el.n8nStatusText.textContent = '已连接 n8n 工作流';
     } else if (mcpOn) {
-      el.n8nStatusText.textContent = 'MCP Agent 就绪';
+      el.n8nStatusText.textContent = 'MCP 已连接';
     } else {
       el.n8nStatusText.textContent = state.config.demoMode ? '本地演示模式' : '本地练习模式';
+    }
+  }
+
+  function setTopicDrawerOpen(open) {
+    if (!el.topicDrawer) return;
+    el.topicDrawer.classList.toggle('open', Boolean(open));
+    if (el.topicDrawerToggle) {
+      el.topicDrawerToggle.setAttribute('aria-expanded', String(Boolean(open)));
+    }
+    if (el.topicDrawerToggleText) {
+      el.topicDrawerToggleText.textContent = open ? '收起专题库' : '展开 15 专题';
     }
   }
 
@@ -209,17 +226,20 @@
     el.nextSampleBtn.classList.toggle('hidden', isFree);
 
     if (isFree) {
+      setTopicDrawerOpen(true);
       el.leftEyebrow.textContent = '03 自由搭实验 · 高中力学全专题';
       el.leftTitle.textContent = '点选专题即刻生成实验图';
       el.simEyebrow.textContent = '自由搭建与课堂演示模式';
       el.simDesc.textContent = '无题自由调参模式：在右侧拖动参数滑块即可实时改变受力与运动状态。';
     } else if (isDiag) {
+      setTopicDrawerOpen(false);
       el.leftEyebrow.textContent = '02 解法图解诊断';
       el.leftTitle.textContent = '输入题目与学生解法查错';
       el.simEyebrow.textContent = '交互式实验图与对错验证';
       el.simDesc.textContent = el.problemInput.value;
       el.solutionInput.focus();
     } else {
+      setTopicDrawerOpen(false);
       el.leftEyebrow.textContent = '01 以题搭实验';
       el.leftTitle.textContent = '输入力学题自动搭图与引导';
       el.simEyebrow.textContent = '交互式实验图与受力分析';
@@ -246,7 +266,12 @@
     state.t = 0;
 
     el.topicCards.forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.model === modelId);
+      const isAct = btn.dataset.model === modelId;
+      btn.classList.toggle('active', isAct);
+      if (isAct && el.activeTopicPill) {
+        const strong = btn.querySelector('strong');
+        el.activeTopicPill.textContent = strong ? strong.textContent : model.title;
+      }
     });
 
     const sample = model.samples[0];
@@ -573,15 +598,15 @@
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, out.width, out.height);
 
-    // 顶部栏
-    ctx.fillStyle = '#103b33';
+    // 顶部栏（与 Physics Lab AI Studio 配色统一）
+    ctx.fillStyle = '#1b222d';
     ctx.fillRect(0, 0, out.width, 64);
     ctx.fillStyle = '#ffffff';
     ctx.font = '700 22px "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.fillText(`知行·高中物理实验室 — ${el.simTitle.textContent}`, 28, 40);
+    ctx.fillText(`Physics Lab AI Studio — ${el.simTitle.textContent}`, 28, 40);
 
     // 拷贝双画布
-    ctx.strokeStyle = '#dce7e3';
+    ctx.strokeStyle = '#dcd7cd';
     ctx.lineWidth = 1.5;
     ctx.strokeRect(24, 84, 670, 340);
     ctx.strokeRect(714, 84, 382, 340);
@@ -589,9 +614,9 @@
     ctx.drawImage(el.fbdCanvas, 722, 92, 366, 324);
 
     // 底部公式与参数条
-    ctx.fillStyle = '#eef7f4';
+    ctx.fillStyle = '#f4f1ea';
     ctx.fillRect(24, 442, 1072, 94);
-    ctx.fillStyle = '#0f6252';
+    ctx.fillStyle = '#1078c6';
     ctx.font = '700 16px "PingFang SC", "Microsoft YaHei", sans-serif';
     ctx.fillText(el.formulaMain.textContent, 40, 474);
     ctx.fillStyle = '#334155';
@@ -1443,7 +1468,7 @@
     return JSON.stringify(
       {
         mcpServers: {
-          'zhixing-physics-lab': {
+          'physics-lab-ai-studio': {
             url: endpoint,
           },
         },
@@ -1697,8 +1722,20 @@
       btn.addEventListener('click', () => setWorkMode(btn.dataset.mode));
     });
 
+    if (el.topicDrawerToggle) {
+      el.topicDrawerToggle.addEventListener('click', () => {
+        const isOpen = el.topicDrawer.classList.contains('open');
+        setTopicDrawerOpen(!isOpen);
+      });
+    }
+
     el.topicCards.forEach((btn) => {
-      btn.addEventListener('click', () => selectModel(btn.dataset.model));
+      btn.addEventListener('click', () => {
+        selectModel(btn.dataset.model);
+        if (state.workMode !== 'free') {
+          setTopicDrawerOpen(false);
+        }
+      });
     });
 
     el.topoTabs.forEach((tab) => {

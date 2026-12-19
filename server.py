@@ -334,8 +334,8 @@ def handle_mcp_rpc(raw_body):
             "result": {
                 "protocolVersion": proto,
                 "capabilities": {"tools": {}, "resources": {}},
-                "serverInfo": {"name": "zhixing-physics-lab", "version": "2.0.0"},
-                "instructions": "知行高中物理实验室 MCP Server：可读取当前实验台状态、用确定性引擎验算物理量，并直接驱动页面建模、同步参数、控制动画与推送图解诊断。",
+                "serverInfo": {"name": "physics-lab-ai-studio", "version": "2.1.0"},
+                "instructions": "Physics Lab AI Studio MCP Server：可读取当前实验台状态、用确定性引擎验算物理量，并直接驱动页面建模、同步参数、控制动画与推送图解诊断。",
             },
         }
 
