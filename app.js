@@ -32,7 +32,7 @@
     mcpSyncTimer: null,
     mcpPollTimer: null,
     config: {
-      webhookUrl: 'https://thirdparty-webhookn8n.12times.cn/webhook/physics-lab-ai',
+      webhookUrl: 'https://physics-api.czystec.com/physics-lab-ai',
       defaultClassCode: 'PHYS2026',
       demoMode: true,
       mcpEnabled: true,
@@ -163,12 +163,17 @@
   }
 
   function loadConfig() {
+    const legacyIntranetUrl = 'https://thirdparty-webhookn8n.12times.cn/webhook/physics-lab-ai';
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      const savedUrl = (saved.webhookUrl && saved.webhookUrl.trim()) || '';
       state.config = {
         ...state.config,
         ...saved,
-        webhookUrl: (saved.webhookUrl && saved.webhookUrl.trim()) || state.config.webhookUrl,
+        webhookUrl:
+          savedUrl && savedUrl !== legacyIntranetUrl
+            ? savedUrl
+            : state.config.webhookUrl,
       };
     } catch (_) {}
     el.classCodeInput.value = state.config.defaultClassCode || '';

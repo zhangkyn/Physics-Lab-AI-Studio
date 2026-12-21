@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "physics-lab-ai-proxy",
+  "main": "worker.js",
+  "compatibility_date": "2026-04-01",
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true
+    },
+    "traces": {
+      "enabled": true
+    }
+  },
+  "vars": {
+    "N8N_WEBHOOK_URL": "https://n8n-physics.czystec.com/webhook/physics-lab-ai"
+  },
+  "routes": [
+    {
+      "pattern": "physics-api.czystec.com",
+      "custom_domain": true
+    }
+  ]
+}
